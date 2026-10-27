@@ -82,7 +82,7 @@ back$residuals <- residuals(model)
 back$fitted <- fitted(model)
 
 back %>%
-  transmute(backpack_kg - (fitted + residuals)) %>%
+  mutate(backpack_kg - (fitted + residuals), .keep = "none") %>%
   slice_head(n = 6)
 ```
 

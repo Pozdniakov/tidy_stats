@@ -273,7 +273,8 @@ troiki[-(length(troiki) - 1)]
 
 Создайте вектор `numbers`, скопировав следующий код:
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 numbers <- c(3, 5, 2, 1, 8, 4, 9, 10, 3, 15, 1, 11)
 ```
 
@@ -364,7 +365,8 @@ numbers ^ c(2, 0.5)
 
 - Создайте вектор `vec4` со значениями 300, 15, 8, 2, 0, 1, 110, скопировав следующий код:
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 vec4 <- c(300, 15, 8, 20, 0, 1, 110)
 vec4
 ```
@@ -485,7 +487,8 @@ mult_tab2
 
 Дан список `list1`:
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 list1 <- list(numbers = 1:5, letters = letters, logic = TRUE)
 list1
 ```
@@ -526,7 +529,8 @@ list2[[1]][[2]][3]
 
 - Запустите команду `data(mtcars)` чтобы загрузить встроенный датафрейм с информацией про автомобили. Каждая строчка датафрейма - модель автомобиля, каждая колонка - отдельная характеристика. Подробнее см. `?mtcars`.
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 data(mtcars)
 mtcars
 ```
@@ -622,7 +626,8 @@ mtcars
 
 - Создайте вектор `vec5`, скопировав следующий код:
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 vec5 <- c(5, 20, 30, 0, 2, 9)
 ```
 
@@ -634,7 +639,8 @@ ifelse(vec5 > 10, "большое число", "маленькое число")
 
 - Загрузите файл heroes_information.csv в переменную `heroes`.
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 heroes <- read.csv("data/heroes_information.csv", 
                    na.strings = c("-", "-99", "NA"))
 ```
@@ -671,7 +677,8 @@ plus_one <- function(x) x + 1
 
 - Проверьте функцию `plus_one()` на числе 41.
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 plus_one(41)
 ```
 
@@ -695,7 +702,8 @@ cels2fahr <- function(x) x * 9 / 5 + 32
 
 - Проверьте на значениях -100, -40 и 0, что функция `cels2fahr()` работает корректно.
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 cels2fahr(c(-100, -40, 0))
 ```
 
@@ -705,7 +713,8 @@ cels2fahr(c(-100, -40, 0))
 highlight <- function(x) c("***", x, "***")
 ```
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 highlight(c("Я", "Бэтмен!"))
 ```
 
@@ -717,7 +726,8 @@ highlight <- function(x, wrapper = "***") c(wrapper, x, wrapper)
 
 - Проверьте написанную функцию на векторе `c("Я", "Бэтмен!")`.
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 highlight(c("Я", "Бэтмен!")) 
 highlight(c("Я", "Бэтмен!"), wrapper = "__") 
 ```
@@ -730,7 +740,8 @@ na_n <- function(x) sum(is.na(x))
 
 - Проверьте функцию `na_n()` на векторе:
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 na_n(c(NA, 3:5, NA, 2, NA))
 ```
 
@@ -744,7 +755,8 @@ factors <- function(x) (1:x)[x %% (1:x) == 0]
 
 - Проверьте функцию `factors()` на простых и сложных числах:
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 factors(3)
 factors(161)
 factors(1984)
@@ -761,7 +773,8 @@ is_prime <- function(x) !any(x%%(2:(x-1)) == 0)
 
 - Проверьте какие года были для нас простыми, а какие нет:
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 is_prime(2017)
 is_prime(2019)
 2019/3 #2019 делится на 3 без остатка
@@ -777,7 +790,8 @@ is_prime(2021)
 monotonic <- function(x) all(diff(x)>=0) | all(diff(x)<=0)
 ```
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 monotonic(1:7)
 monotonic(c(1:5,5:1))
 monotonic(6:-1)
@@ -786,7 +800,8 @@ monotonic(c(1:5, rep(5, 10), 5:10))
 
 Бинарные операторы типа `+` или `%in%` тоже представляют собой функции. Более того, мы можем создавать свои бинарные операторы! В этом нет особой сложности -- нужно все так же создавать функцию (для двух переменных), главное окружать их `%` и название обрамлять обратными штрихами \`. Например, можно сделать свой бинарный оператор `%notin%`, который будет выдавать `TRUE`, если значения слева *нет* в векторе справа:
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 `%notin%` <- function(x, y) ! (x %in% y)
 1:10 %notin% c(1, 4, 5)
 ```
@@ -797,7 +812,8 @@ monotonic(c(1:5, rep(5, 10), 5:10))
 `%without%` <- function(x, y) x[!x %in% y]
 ```
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 c("а", "и", "б", "сидели", "на", "трубе") %without% c("а", "б")
 ```
 
@@ -807,7 +823,8 @@ c("а", "и", "б", "сидели", "на", "трубе") %without% c("а", "б"
 `%between%` <- function(x, y) x >= min(y) & x <= max(y)
 ```
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 1:10 %between% c(1, 4, 5)
 ```
 
@@ -821,7 +838,8 @@ trim <- function(x) x[c(-1, -length(x))]
 
 - Проверьте, что функция `trim()` работает корректно:
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 trim(1:7)
 trim(letters)
 ```
@@ -834,7 +852,8 @@ trim <- function(x, n = 1) x[c(-1:-n, (-length(x)+n-1):-length(x))]
 
 - Проверьте полученную функцию:
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 trim(letters)
 trim(letters, n = 2)
 ```
@@ -848,7 +867,8 @@ trim <- function(x, n = 1) {
 }
 ```
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 trim(letters, n = 0)
 ```
 
@@ -866,7 +886,9 @@ trim <- function(x, n = 1) {
 
 - \*Проверьте полученную функцию `trim()`:
 
-```{r, error = TRUE, echo = TRUE}
+```{r}
+#| error: true
+#| echo: true
 trim(1:6, 3)
 trim(1:6, -1)
 ```
@@ -875,7 +897,8 @@ trim(1:6, -1)
 
 - Создайте матрицу `M2`:
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 M2 <- matrix(c(20:11, 11:20), nrow = 5)
 M2
 ```
@@ -906,7 +929,8 @@ apply(M2, 2, mean)
 
 - Создайте список `list3`:
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 list3 <- list(
   a = 1:5,
   b = 0:20,
@@ -944,13 +968,15 @@ max_item <- function (x) x[[which.max(sapply(x, length))]]
 
 - Проверьте функцию `max_item()` на списке `list3`.
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 max_item(list3)
 ```
 
 - Теперь мы сделаем сложный список `list4`:
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 list4 <- list(1:3, 3:40, list3)
 ```
 
@@ -977,7 +1003,8 @@ is_prime <- function(x) !any(x %% (2:(x - 1)) == 0)
 prime_numbers <- function(x) (2:x)[sapply(2:x, is_prime)]
 ```
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 prime_numbers(200)
 ```
 
@@ -989,7 +1016,8 @@ library(tidyverse)
 
 - Перепишите следующие выражения, используя `%>%`:
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 sqrt(sum(1:10))
 ```
 
@@ -999,7 +1027,8 @@ sqrt(sum(1:10))
   sqrt()
 ```
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 abs(min(-5:5))
 ```
 
@@ -1009,7 +1038,8 @@ abs(min(-5:5))
   abs()
 ```
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 B <- matrix(10:39, nrow = 5)
 apply(B, 1, mean)
 ```
@@ -1018,7 +1048,8 @@ apply(B, 1, mean)
 
 Для выполнения следующих заданий нам понадобятся датасеты `heroes` и `powers`, которые можно загрузить, используя следующие команды:
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 library(tidyverse)
 heroes <- read_csv("https://raw.githubusercontent.com/Pozdniakov/tidy_stats/master/data/heroes_information.csv",
                    na = c("-", "-99", "NA"))
@@ -1112,7 +1143,7 @@ heroes %>%
   distinct(`Hair color`)
 ```
 
-## Создание колонок: `dplyr::mutate()` и `dplyr::transmute()` {#sec-task_mutate}
+## Создание колонок: `dplyr::mutate()` {#sec-task_mutate}
 
 - Создайте колонку `height_m` с ростом супергероев в метрах, затем выберите только колонки `name` и `height_m`.
 
@@ -1178,7 +1209,8 @@ anti_join(powers, heroes, by = c("hero_names" = "name")) %>%
 
 - Для начала создайте тиббл `heroes_weight`, скопировав код:
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 heroes_weight <- heroes %>%
   filter(Publisher %in% c("DC Comics", "Marvel Comics")) %>%
   group_by(Gender, Publisher) %>%
@@ -1525,7 +1557,8 @@ hist(rf(100, df1 = 4, df2 = 10))
 
 Для дальнейших заданий понадобится набор данных о результативности трех диет, который мы использовали во время занятия.
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 diet <- readr::read_csv("https://raw.githubusercontent.com/Pozdniakov/tidy_stats/master/data/stcp-Rdataset-Diet.csv")
 ```
 
@@ -1596,7 +1629,8 @@ heroes %>%
 
 Для следующих тем нам понадобится набор данных `Backpack` из пакета `Stat2Data`.
 
-```{r, echo = TRUE}
+```{r}
+#| echo: true
 #install.packages("Stat2Data")
 library(Stat2Data)
 data(Backpack)
