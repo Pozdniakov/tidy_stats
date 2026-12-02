@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="ru" xml:lang="ru"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.10.19">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -81,7 +81,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-c5b9d0f11ee6b10004fd74eb52442ecb.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
@@ -391,7 +391,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./410-planning.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Планирования научного исследования</span></span></a>
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Планирование научного исследования</span></span></a>
   </div>
 </li>
         <li class="sidebar-item sidebar-item-section">
@@ -497,7 +497,7 @@ window.Quarto = {
 <p>Давайте начнем сразу с проведения теста. Мы будем использовать <a href="https://web.archive.org/web/20220315092936/https://www.sheffield.ac.uk/mash/statistics/datasets">данные с курса по статистике Университета Шеффилда про эффективность диет</a>, на которых мы разбирались с <span class="math inline">\(t\)</span>-тестом (<a href="320-ttest.html#sec-dep_ttest" class="quarto-xref"><span>Глава 18.2.1</span></a>).</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>diet <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/stcp-Rdataset-Diet.csv"</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>diet <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://raw.githubusercontent.com/Pozdniakov/tidy_stats/master/data/stcp-Rdataset-Diet.csv"</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Сделаем небольшой препроцессинг данных. Создадим дополнительные «факторные» переменные, создадим переменную, в которой будет разница массы «до» и «после», удалим <code>NA</code>.</p>
 <div class="cell">
@@ -1237,9 +1237,9 @@ Friedman chi-squared = 27, df = 1, p-value = 2.035e-07</code></pre>
 </div>
 <p>В тексте это будет выглядеть вот так:</p>
 <p>Dietf: <em>F</em>(2, 73) = 5.38, <em>p</em> = .007, <span class="math inline">\(\eta^2_p\)</span> = .13</p>
-<p>Еще есть пакеты <code>{apaStyle}</code> и <code>{papaja}</code>, которые могут даже сразу делать весь документ в APA-формате! Если же вы описываете результаты самостоятельно вручную, то нужно помнить: ни в коем случае не описывайте только p-value. Обязательно прописывайте значение <span class="math inline">\(F\)</span> и степени свободы, желательно с размером эффекта. Для post-hoc теста часто репортятся только p-value (зачастую только для статистически значимых сравнений), но обязательно нужно прописывать какие именно post-hoc тесты проводились, какой показатель размера эффекта использовался (если использовался), применялись ли тест сферичности Мокли вместе с поправками Гринхауса-Гейссера для дисперсионного анализа с повторными измерениями.</p>
+<p>Еще есть пакет <code>{papaja}</code>, который может даже сразу делать весь документ в APA-формате! Если же вы описываете результаты самостоятельно вручную, то нужно помнить: ни в коем случае не описывайте только p-value. Обязательно прописывайте значение <span class="math inline">\(F\)</span> и степени свободы, желательно с размером эффекта. Для post-hoc теста часто репортятся только p-value (зачастую только для статистически значимых сравнений), но обязательно нужно прописывать какие именно post-hoc тесты проводились, какой показатель размера эффекта использовался (если использовался), применялись ли тест сферичности Мокли вместе с поправками Гринхауса-Гейссера для дисперсионного анализа с повторными измерениями.</p>
 <ul>
-<li>Модели со смешанными эффектами / иерархическая регрессия / многоуровневое моделирование — очень популярный нынче метод, которому повезло иметь много названий — в зависимости от области, в которой он используется (см. <a href="360-glm.html#sec-lme_model" class="quarto-xref"><span>Глава 23.3</span></a>). В экспериментальной психологии обычно он называется «модели со смешанными эффектами» и позволяет включать в линейную регрессию не только фиксированные эффекты, но и случайные эффекты. Для экспериментальной психологии это интересно тем, что в таких моделях можно не усреднять показатели по испытуемым, а учитывать влияние группирующей переменной «испытуемый» как случайный эффект. Подобные модели используются в самых разных областях. Для их использования в R есть два известных пакета: <code>{nlme}</code> и <code>{lme4}</code>.</li>
+<li>Модели со смешанными эффектами / многоуровневые модели / иерархические линейные модели — очень популярный нынче метод, которому повезло иметь много названий — в зависимости от области, в которой он используется (см. <a href="360-glm.html#sec-lme_model" class="quarto-xref"><span>Глава 23.3</span></a>). В экспериментальной психологии обычно он называется «модели со смешанными эффектами» и позволяет включать в линейную регрессию не только фиксированные эффекты, но и случайные эффекты. Для экспериментальной психологии это интересно тем, что в таких моделях можно не усреднять показатели по испытуемым, а учитывать влияние группирующей переменной «испытуемый» как случайный эффект. Подобные модели используются в самых разных областях. Для их использования в R есть два известных пакета: <code>{nlme}</code> и <code>{lme4}</code>.</li>
 </ul>
 
 
