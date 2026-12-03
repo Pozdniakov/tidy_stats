@@ -319,7 +319,7 @@ perplexity на mnist_small (6000 цифр, set.seed(42), Rtsne 0.17). Доля 
 Источники (открыты и сверены 03.12): Wattenberg, Viégas, Johnson (2016). How to Use t-SNE Effectively. Distill. https://distill.pub/2016/misread-tsne/ (doi:10.23915/distill.00002) --- шесть уроков: гиперпараметры важны; размеры кластеров ничего не значат; расстояния между кластерами могут ничего не значить; случайный шум не всегда выглядит случайным; иногда видны формы; для топологии нужно несколько карт.
 Структура там, где ее нет: Lötsch, Ultsch (2019), Int. J. Mol. Sci. 21(1):79, doi:10.3390/ijms21010079 --- t-SNE нарисовал кластеры в однородных данных без подгрупп; Bergam, Snoeck, Verma (2025), t-SNE Exaggerates Clusters, Provably, arXiv:2510.07746 (ICLR 2026) --- доказано, что по карте t-SNE нельзя судить о выраженности кластеров во входных данных; Chari, Pachter (2023), The specious art of single-cell genomics, PLOS Comput. Biol., doi:10.1371/journal.pcbi.1011288 --- искажения при сжатии до двух измерений.
 История: SNE --- Hinton, Roweis (2002, NIPS); t-SNE --- van der Maaten, Hinton (2008), JMLR 9: 2579--2605: в исходном пространстве нормальное распределение, на карте --- распределение Стьюдента с тяжелыми хвостами (против «скученности» точек). Джеффри Хинтон --- Нобелевская премия по физике 2024 года (вместе с Джоном Хопфилдом). Про эмбеддинги (по обзорам, первичные тексты не открывал): распределенные представления --- Hinton (1986); нейросетевая языковая модель --- Bengio и др. (2003); word2vec --- Mikolov и др. (2013).
-UMAP: McInnes, Healy, Melville (2018), arXiv:1802.03426; в R --- пакет {uwot}, функция umap(). Пакет на этом компьютере не установлен, код ниже не запускался. -->
+UMAP: McInnes, Healy, Melville (2018), arXiv:1802.03426; в R --- пакет {uwot} (0.2.5; его же используют {Seurat} и tidymodels), функция umap(). Проверено 03.12 на mnist_small: значения по умолчанию n_neighbors = 15, min_dist = 0.01, metric = "euclidean"; результат --- матрица 6000 x 2 без имен колонок; около 6 секунд (t-SNE --- 17); доля цифр со «своим» ближайшим соседом 0.90 (у t-SNE 0.946); при n_neighbors = 50 --- 0.86, при min_dist = 0.5 --- 0.87. Метод случайный: с set.seed() карта повторяется точно, без него --- другая. Колонку label перед umap() нужно убрать (в черновике занятия multi_draft.R она попадает во входные данные; на результат здесь почти не влияет: 0.9012 против 0.9017). -->
 
 ```{r}
 #| include: false
@@ -364,6 +364,17 @@ set.seed(42)
 mnist_umap <- mnist_small %>%
   select(!label) %>%
   umap()
+
+umap_df <- tibble(x = mnist_umap[, 1],
+                  y = mnist_umap[, 2],
+                  label = mnist_small$label)
+
+umap_df %>%
+  slice_sample(prop = .2) %>%
+  ggplot() +
+  geom_text(aes(x = x, y = y, label = label, colour = as.factor(label))) +
+  guides(colour = "none") +
+  theme_minimal()
 ```
 
 ## Кластерный анализ
