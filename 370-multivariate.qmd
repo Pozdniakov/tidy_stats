@@ -47,7 +47,7 @@ penguins %>%
 ```{r}
 #| echo: false
 #| results: asis
-if (knitr:::is_latex_output()) {
+if (knitr::is_latex_output()) {
   knitr::include_graphics("images/370-multivariate_tsne.png")
   cat("\n\nК сожалению, в PDF нельзя вставить .gif анимацию, посмотреть
       ее можно [в репозитории книги на GitHub](https://github.com/Pozdniakov/tidy_stats/blob/master/images/370-multivariate_tsne.gif)")
@@ -85,7 +85,7 @@ plot(penguins_prcomp)
 Теперь мы можем визуализировать первые две компоненты. Это можно сделать с помощью базовых инструментов R.
 
 ```{r}
-plot(penguins_prcomp$x[,1:2], col=penguins$species)
+plot(penguins_prcomp$x[, 1:2], col = penguins$species)
 ```
 
 Однако пакет `{factoextra}` предоставляет гораздо более широкие возможности для визуализации.
@@ -236,7 +236,7 @@ head(penguins_prcomp$x)
 #| warning: false
 mnist_small <- read_csv("https://raw.githubusercontent.com/Pozdniakov/tidy_stats/master/data/mnist_small.csv")
 mnist_small %>%
-  select(1,400:410) %>%
+  select(1, 400:410) %>%
   head()
 ```
 
@@ -251,8 +251,8 @@ MNIST содержит большое количество написанных 
 ```{r}
 #| cache: true
 mnist_pca <- mnist_small %>%
-  select(!label) %>% #удалим колонку с цифрой
-  select(where(function(x) !all(x == 0))) %>% #и пустые колонки удалим
+  select(!label) %>% # удалим колонку с цифрой
+  select(where(function(x) !all(x == 0))) %>% # и пустые колонки удалим
   prcomp(center = TRUE, scale. = TRUE)
 
 pca_df <- mnist_pca$x[, 1:2] %>%
