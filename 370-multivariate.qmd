@@ -4,6 +4,128 @@
 
 Однако в некоторых случаях мы в принципе не можем ничего интересного сделать с маленьким набором переменных. Много ли мы можем измерить личностным тестом с одним-единственным вопросом? Можем ли мы точно оценить уровень интеллекта по успешности выполнения одного-единственного задания? Очевидно, что нет. Более того, даже концепция интеллекта в современном его представлении появилась во многом благодаря разработке многомерных методов анализа! Ну или наоборот: исследования интеллекта подстегнули развитие многомерных методов.
 
+## Кластерный анализ
+
+::: callout-note
+## В разработке
+
+Этот раздел находится в разработке и будет добавлен в следующих версиях учебника.
+:::
+
+<!-- Решение Ивана 05.12: за основу главы берем скрипты занятий 23_clustering.R и 24_multi.R (репозиторий blastim_2026_autumn_rstats, коммит 71dee24); текст --- Иван. Порядок как на занятии: сначала кластерный анализ, потом уменьшение размерности. Ниже код из 23_clustering.R по порядку; не взяты строки ?kmeans и iris (вызов справки и печать таблицы в консоль). Факты проверены 05.12 в R 4.6.0, {factoextra} 2.0.0, {pheatmap} 1.0.13.
+Пингвины: после drop_na() остается 333 строки (Adelie 146, Chinstrap 68, Gentoo 119); из 342 птиц с измерениями девять убраны из-за пропуска в колонке sex.
+k-means (scale(), k = 3, iter.max = 100, set.seed(42)): объект класса kmeans --- список из 9 элементов (cluster, centers, totss, withinss, tot.withinss, betweenss, size, iter, ifault). Размеры кластеров 129, 85 и 119; between_SS / total_SS = 72.2%. Gentoo отделены целиком (119); Adelie 124 + 22; Chinstrap 5 + 63 --- не в «своем» кластере 27 птиц из 333. Номера кластеров произвольны.
+В коде нет nstart: с зерном 42 запуск попал в лучшее решение (сумма квадратов внутри кластеров 369.7), но из 200 запусков с другими зернами 52 остановились на заметно худшем (474) и еще 55 --- на 370.9. С nstart = 10 таблица та же, что с зерном 42.
+fviz_cluster() с choose.vars = c(2, 3) рисует кластеры в осях bill_depth_mm и flipper_length_mm (стандартизованных); кластеры 1 и 2 в этой проекции сильно перекрываются. Без choose.vars оси --- Dim1 (68.6%) и Dim2 (19.5%): это первые две главные компоненты, те же доли дисперсии, что у prcomp() ниже.
+Число кластеров (fviz_nbclust(), k от 1 до 10): сумма квадратов внутри кластеров для k = 1...5 --- 1328, 551, 370, 293, 228; средний силуэт максимален при k = 2 (0.53 против 0.45 при k = 3), и эти два кластера --- ровно Gentoo (119) и все остальные (214); gap-статистика (100 бутстреп-выборок, зерно 42 перед первым из трех вызовов) отмечает k = 4. Три метода дают три разных ответа, и ни один не совпадает с числом видов.
+Иерархическая кластеризация, mtcars: dist() по умолчанию считает евклидово расстояние; в скрипте отдельно показан method = "manhattan" --- печать этой матрицы расстояний (32 машины, 496 пар) занимает 256 строк. hclust() по умолчанию --- метод полной связи (complete); объект класса hclust --- список из 7 элементов (merge, height, order, labels, method, call, dist.method); первое слияние на высоте 0.30, последнее --- 8.48. cutree(k = 3): кластеры из 5, 15 и 12 машин. Все 11 четырехцилиндровых и 4 шестицилиндровые --- в одном; 12 из 14 восьмицилиндровых --- в другом; в третьем Mazda RX4, Mazda RX4 Wag, Ferrari Dino (шесть цилиндров), Ford Pantera L и Maserati Bora (восемь). t() перед dist() кластеризует переменные вместо машин: на верхнем уровне mpg, drat, qsec, vs, am, gear против cyl, disp, hp, wt, carb.
+pheatmap(mtcars, scale = "column") стандартизует колонки до кластеризации: деревья строк и столбцов совпадают с hclust(dist(scale(mtcars))) (проверено). Без scale и цвета, и расстояния определяются колонками disp и hp с большими единицами.
+Для сравнения, пингвины: hclust() с полной связью, 3 кластера --- Adelie 145 + 1, Chinstrap 6 + 62, Gentoo 119 (не в «своем» кластере 7 птиц). -->
+
+```{r}
+#| include: false
+#| eval: false
+library(tidyverse)
+penguins <- palmerpenguins::penguins %>%
+  drop_na()
+
+penguins %>%
+  select(bill_length_mm:body_mass_g) %>%
+  plot(col = penguins$species)
+```
+
+```{r}
+#| include: false
+#| eval: false
+set.seed(42)
+penguins_3means <- penguins %>%
+  select(bill_length_mm:body_mass_g) %>%
+  scale() %>%
+  kmeans(3, iter.max = 100)
+
+penguins_3means
+class(penguins_3means)
+str(penguins_3means)
+```
+
+```{r}
+#| include: false
+#| eval: false
+penguins$cluster <- penguins_3means$cluster
+
+penguins %>%
+  select(bill_length_mm:body_mass_g) %>%
+  plot(col = penguins$cluster)
+
+table(penguins$species, penguins$cluster)
+```
+
+```{r}
+#| include: false
+#| eval: false
+# install.packages("factoextra")
+library(factoextra)
+penguins_scaled <- penguins %>%
+  select(bill_length_mm:body_mass_g) %>%
+  scale()
+fviz_cluster(penguins_3means, data = penguins_scaled, choose.vars = c(2, 3))
+```
+
+```{r}
+#| include: false
+#| eval: false
+set.seed(42)
+penguins_scaled %>%
+  fviz_nbclust(kmeans, method = "wss", iter.max = 200, nstart = 10)
+
+penguins_scaled %>%
+  fviz_nbclust(kmeans, method = "silhouette", iter.max = 200, nstart = 10)
+
+penguins_scaled %>%
+  fviz_nbclust(kmeans, method = "gap_stat")
+```
+
+```{r}
+#| include: false
+#| eval: false
+mtcars %>%
+  scale() %>%
+  dist(method = "manhattan")
+```
+
+```{r}
+#| include: false
+#| eval: false
+mtcars_hclust <- mtcars %>%
+  scale() %>%
+  dist() %>%
+  hclust()
+
+class(mtcars_hclust)
+str(mtcars_hclust)
+plot(mtcars_hclust)
+cutree(mtcars_hclust, k = 3)
+```
+
+```{r}
+#| include: false
+#| eval: false
+mtcars %>%
+  scale() %>%
+  t() %>%
+  dist() %>%
+  hclust() %>%
+  plot()
+```
+
+```{r}
+#| include: false
+#| eval: false
+# install.packages("pheatmap")
+library(pheatmap)
+pheatmap(mtcars, scale = "column")
+```
+
 ## Уменьшение размерности {#sec-dim_red}
 
 Представьте многомерное пространство, где каждая колонка --- это отдельная ось, а каждая строка задает координаты одной точки в этом пространстве. Мы получим многомерную диаграмму рассеяния.
@@ -16,10 +138,8 @@
 #| message: false
 #| warning: false
 library(tidyverse)
-library(palmerpenguins)
-
-penguins <- penguins %>%
-  drop_na(bill_length_mm:body_mass_g)
+penguins <- palmerpenguins::penguins %>%
+  drop_na()
 
 penguins %>%
   select(bill_length_mm:body_mass_g) %>%
@@ -63,29 +183,56 @@ if (knitr::is_latex_output()) {
 В базовом R уже есть инструменты для АГК `princomp()` и `prcomp()`, считают они немного по-разному. Возьмем более рекомендуемый вариант, `prcomp()`. Эта функция умеет самостоятельно проводить $z$-преобразования, для чего нужно поставить `center = TRUE` и `scale. = TRUE`.
 
 ```{r}
-penguins_prcomp <- penguins %>%
+penguins_pca <- penguins %>%
   select(bill_length_mm:body_mass_g) %>%
   prcomp(center = TRUE, scale. = TRUE)
+```
+
+<!-- Из скрипта 24_multi.R, текста пока нет. Факты (333 пингвина): объект класса prcomp --- список из 5 элементов: sdev (стандартные отклонения компонент: 1.657, 0.882, 0.607, 0.328), rotation (нагрузки, матрица 4 x 4), center и scale (средние и стандартные отклонения исходных колонок), x (координаты пингвинов в новых осях, матрица 333 x 4). Доли дисперсии: 0.686, 0.195, 0.092, 0.027. Нагрузки PC1: 0.454, -0.399, 0.577, 0.550; PC2: -0.600, -0.796, -0.006, -0.076. -->
+
+```{r}
+#| include: false
+#| eval: false
+class(penguins_pca)
+str(penguins_pca)
 ```
 
 Уже много раз встречавшаяся нам функция `summary()`, примененная к результату проведения АГК, выдаст информацию о полученных компонентах. Наибольший интерес представляют строчки `Proportion of Variance` (доля дисперсии, объясненная компонентой) и `Cumulative Proportion` (накопленная доля дисперсии для компоненты данной и всех предыдущих компонент).
 
 ```{r}
-summary(penguins_prcomp)
+summary(penguins_pca)
 ```
 
 Функция `plot()` позволяет визуализировать соотношение разных компонент.
 
 ```{r}
-plot(penguins_prcomp)
+plot(penguins_pca)
 ```
 
 Как мы видим, первая компонента объясняет большую часть дисперсии, вторая и третья компоненты заметно меньше, последняя --- совсем немного, скорее всего, эта компонента репрезентирует некоторый шум в данных.
 
+<!-- Из скрипта 24_multi.R, текста пока нет. Факты: дисперсии исходных колонок (диагональ cov()) --- 29.9, 3.9, 196.4 и 648 372.5: масса в граммах на четыре порядка больше остальных. Без стандартизации первая компонента забирает 99.989% дисперсии и почти совпадает с массой (нагрузка 1.00). В скрипте penguins_pca$x печатается целиком (333 строки), здесь --- head(). -->
+
+```{r}
+#| include: false
+#| eval: false
+penguins %>%
+  select(bill_length_mm:body_mass_g) %>%
+  cov()
+
+head(penguins_pca$x)
+```
+
 Теперь мы можем визуализировать первые две компоненты. Это можно сделать с помощью базовых инструментов R.
 
 ```{r}
-plot(penguins_prcomp$x[, 1:2], col = penguins$species)
+plot(penguins_pca$x[, 1:2], col = penguins$species)
+```
+
+```{r}
+#| include: false
+#| eval: false
+plot(penguins_pca$x[, 3:4], col = penguins$species)
 ```
 
 Однако пакет `{factoextra}` предоставляет гораздо более широкие возможности для визуализации.
@@ -100,27 +247,27 @@ install.packages("factoextra")
 ```{r}
 #| message: false
 library(factoextra)
-fviz_pca_ind(penguins_prcomp)
+fviz_pca_ind(penguins_pca)
 ```
 
 Параметром `axes =` можно выбрать нужные компоненты для отображения.
 
 ```{r}
-fviz_pca_ind(penguins_prcomp,
+fviz_pca_ind(penguins_pca,
              axes = c(3, 4))
 ```
 
 Добавить расцветку можно с помощью параметра `habillage =`, в который надо подставить нужный вектор из изначальных данных.
 
 ```{r}
-fviz_pca_ind(penguins_prcomp, 
+fviz_pca_ind(penguins_pca,
              habillage = penguins$species)
 ```
 
 Параметр `addEllipses = TRUE` позволяет обрисовать эллипсы вокруг точек, если те раскрашены по группам с помощью `habillage =`.
 
 ```{r}
-fviz_pca_ind(penguins_prcomp, 
+fviz_pca_ind(penguins_pca,
              habillage = penguins$species,
              addEllipses = TRUE)
 ```
@@ -128,7 +275,7 @@ fviz_pca_ind(penguins_prcomp,
 Чтобы рассмотреть отдельные точки, можно поставить `repel = TRUE`:
 
 ```{r}
-fviz_pca_ind(penguins_prcomp, 
+fviz_pca_ind(penguins_pca,
              habillage = penguins$species,
              addEllipses = TRUE,
              repel = TRUE)
@@ -137,20 +284,34 @@ fviz_pca_ind(penguins_prcomp,
 В дополнение к диаграмме рассеяния можно нарисовать график переменных функцией `fviz_pca_var()`. По осям $x$ и $y$ будут отображены первая и вторая компоненты соответственно. Как и для функции `fviz_pca_ind()`, можно выбрать и другие компоненты с помощью параметра `axes =`.
 
 ```{r}
-fviz_pca_var(penguins_prcomp)
+fviz_pca_var(penguins_pca)
 ```
 
 Вместо отдельных точек мы видим здесь стрелочки, которые представляют собой изначальные шкалы. Чем ближе эти стрелочки к осям $x$ и $y$, тем больше коэффициент корреляции между исходной шкалой и выбранной компонентой.
 
 Если коэффициент корреляции отрицательный, то стрелочка исходной шкалы направлена в противоположную сторону от оси (влево или вниз).
 
+```{r}
+#| include: false
+#| eval: false
+fviz_pca_var(penguins_pca, axes = c(3, 4))
+```
+
 Наконец, есть так называемый **биплот** *(biplot)*, в котором объединены оба графика: и индивидуальные точки, и стрелочки с изначальными шкалами!
 
 ```{r}
-fviz_pca_biplot(penguins_prcomp,
+fviz_pca_biplot(penguins_pca,
+                habillage = penguins$species,
                 addEllipses = TRUE,
-                habillage = penguins$species)
+                repel = TRUE,
+                label = "var",
+                palette = "Dark2",
+                alpha.ind = .7,
+                col.var = "black",
+                labelsize = 4)
 ```
+
+<!-- Задания из скрипта 24_multi.R (решение Ивана 03.12: задания будут на iris, «это потом»): «Делаем PCA для данных iris (и рисуем биплот)», «Делаем k-means для данных iris», «Делаем иерархическую кластеризацию для данных iris». Строка options(ggrepel.max.overlaps = 10) из скрипта не взята: 10 --- значение по умолчанию в {ggrepel} 0.9.8; предупреждений о неподписанных точках при repel = TRUE нет и без нее. -->
 
 ::: callout-warning
 ## *Для продвинутых:* какая математика стоит за АГК?
@@ -201,7 +362,7 @@ penguins_princomp$loadings
 penguins_princomp$sdev
 ```
 
-<!-- Решение Ивана 02.12: про знаки компонент пишет Иван. Факты (проверено в R 4.6.0): у princomp() все четыре нагрузки Comp.2 имеют знак, противоположный eigens$vectors[, 2] (0.597, 0.798, 0.002, 0.084 против -0.597, -0.798, -0.002, -0.084; две последние в печати `$loadings` не видны: значения меньше 0.1 по модулю она не показывает); остальные три столбца совпадают. Ниже, в п. 3, у prcomp() перевернут третий столбец: penguins_prcomp$x[, 3] = -(ручной поворот)[, 3], остальные совпадают. Причина: знак собственного вектора произволен (если v --- собственный вектор, то и -v тоже); eigen(), princomp() и prcomp() выбирают его по-разному. -->
+<!-- Решение Ивана 02.12: про знаки компонент пишет Иван. Факты (проверено в R 4.6.0 на 333 строках): у princomp() все четыре нагрузки Comp.2 имеют знак, противоположный eigens$vectors[, 2] (0.600, 0.796, 0.006, 0.076 против -0.600, -0.796, -0.006, -0.076; две последние в печати `$loadings` не видны: значения меньше 0.1 по модулю она не показывает); остальные три столбца совпадают. Ниже, в п. 3, у prcomp() перевернут третий столбец: penguins_pca$x[, 3] = -(ручной поворот)[, 3], остальные совпадают. Причина: знак собственного вектора произволен (если v --- собственный вектор, то и -v тоже); eigen(), princomp() и prcomp() выбирают его по-разному. -->
 
 Функция `prcomp()` идет другим путем: она использует **сингулярное разложение матрицы** *(singular value decomposition, SVD)* центрированных данных. Обычно это численно устойчивее, поэтому на практике чаще рекомендуют именно `prcomp()`.
 
@@ -215,11 +376,11 @@ penguins_original_scales <- penguins %>%
 
 head(penguins_original_scales %*% eigens$vectors)
 
-penguins_prcomp <- penguins %>%
+penguins_pca <- penguins %>%
   select(bill_length_mm:body_mass_g) %>%
   prcomp(center = TRUE, scale. = TRUE)
 
-head(penguins_prcomp$x)
+head(penguins_pca$x)
 ```
 :::
 
@@ -252,26 +413,44 @@ MNIST содержит большое количество написанных 
 #| cache: true
 mnist_pca <- mnist_small %>%
   select(!label) %>% # удалим колонку с цифрой
-  select(where(function(x) !all(x == 0))) %>% # и пустые колонки удалим
-  prcomp(center = TRUE, scale. = TRUE)
+  prcomp()
 
+set.seed(42)
 pca_df <- mnist_pca$x[, 1:2] %>%
   as_tibble() %>%
-  bind_cols(mnist_small$label) %>%
+  bind_cols(label = mnist_small$label) %>%
   slice_sample(prop = .2)
 
-names(pca_df) <- c("x", "y", "label")
-pca_df %>%
-  ggplot() +
-  geom_text(aes(x = x, 
-                y = y, 
-                label = label, 
-                colour = as.factor(label))) +
+ggplot(pca_df) +
+  geom_text(aes(x = PC1,
+                y = PC2,
+                label = label,
+                colour = as.factor(label)),
+            size = 5) +
   guides(colour = "none") +
+  labs(title = "PCA for MNIST") +
   theme_minimal()
 ```
 
 Какое-то разделение произошло, но большая часть цифр находится в общей куче.
+
+<!-- Из скрипта 24_multi.R, текста пока нет (в скрипте второй и третий блоки закомментированы). Факты (mnist_small: 6000 строк, 784 колонки с пикселями, значения 0--255): АГК без стандартизации, как в коде выше, --- первые две компоненты держат 16.8% дисперсии (9.5% и 7.3%), 90% набирают 86 компонент. summary(mnist_pca) печатает все 784 компоненты, это 521 строка; options(scipen = 999) отключает экспоненциальную запись чисел. Со стандартизацией без удаления колонок prcomp() падает: «cannot rescale a constant/zero column to unit variance» --- 124 колонки состоят из одних нулей (пиксели по краям картинки). После их удаления остается 660 колонок, первые две компоненты держат 10.4%. Результат prcomp() стоит сохранять в объект: его печать выводит матрицу нагрузок 660 x 660. Доля цифр, у которых ближайший сосед на карте --- та же цифра: 0.38 без стандартизации, 0.27 со стандартизацией. -->
+
+```{r}
+#| include: false
+#| eval: false
+options(scipen = 999)
+summary(mnist_pca)
+
+mnist_small %>%
+  select(!label) %>%
+  select(where(function(x) !all(x == 0))) %>%
+  prcomp(center = TRUE, scale. = TRUE)
+
+mnist_small %>%
+  select(!label) %>%
+  select(where(function(x) all(x == 0)))
+```
 
 Теперь попробуем посмотреть, что сделает с теми же данными t-SNE. Для этого воспользуемся пакетом `{Rtsne}`.
 
@@ -286,26 +465,29 @@ t-SNE работает итеративно, перемещая точки на 
 #| message: false
 library(Rtsne)
 set.seed(42)
-tsne <- mnist_small %>%
+mnist_tsne <- mnist_small %>%
   select(!label) %>%
-  Rtsne()
+  Rtsne(perplexity = 40,
+        max_iter = 5000)
 ```
 
 Теперь соединим результаты с исходными цифрами и визуализируем результаты:
 
 ```{r}
-tsne_df <- bind_cols(tsne$Y, mnist_small$label)
+set.seed(42)
+tsne_df <- tibble(x = mnist_tsne$Y[, 1],
+                  y = mnist_tsne$Y[, 2],
+                  label = mnist_small$label) %>%
+  slice_sample(prop = .2)
 
-names(tsne_df) <- c("x", "y", "label")
-
-tsne_df %>%
-  slice_sample(prop = .2) %>%
-  ggplot() +
-  geom_text(aes(x = x, 
-                y = y, 
-                label = label, 
-                colour = as.factor(label))) +
+ggplot(tsne_df) +
+  geom_text(aes(x = x,
+                y = y,
+                label = label,
+                colour = as.factor(label)),
+            size = 5) +
   guides(colour = "none") +
+  labs(title = "t-SNE for MNIST") +
   theme_minimal()
 ```
 
@@ -314,12 +496,13 @@ tsne_df %>%
 Важно отметить, что t-SNE старается сохранить прежде всего локальное соседство: близкие точки на карте, скорее всего, действительно похожи. А вот расстояния между далекими кластерами, их размеры и взаимное расположение не стоит интерпретировать как реальные расстояния в исходных данных. t-SNE --- это не метод точного измерения расстояний, а способ визуального представления структуры данных.
 
 <!-- Решения Ивана 03.12: показать разные perplexity и объяснить значение по умолчанию; сослаться на статью Distill; упомянуть работу о структуре там, где ее нет; сказать, откуда идея эмбеддингов, и про Хинтона; кратко добавить UMAP; текст --- Иван.
-perplexity на mnist_small (6000 цифр, set.seed(42), Rtsne 0.17). Доля цифр, у которых ближайший сосед на карте --- та же цифра: 0.943 (perplexity 5), 0.946 (30, значение по умолчанию), 0.928 (100), 0.866 (300, как на занятии). Время: 14, 17, 25 и 49 секунд. Для сравнения, первые две главные компоненты: 0.27 со стандартизацией (как в главе), 0.38 без нее. При 300 цифры 4, 7 и 9 сливаются в одно облако. Ограничение Rtsne: 3 * perplexity < nrow - 1. Значения функции потерь (KL) при разных perplexity между собой не сравнимы.
+perplexity на mnist_small (6000 цифр, set.seed(42), Rtsne 0.17). Доля цифр, у которых ближайший сосед на карте --- та же цифра: 0.943 (perplexity 5), 0.946 (30, значение по умолчанию), 0.928 (100), 0.866 (300, как на занятии). Время: 14, 17, 25 и 49 секунд. Для сравнения, первые две главные компоненты: 0.38 без стандартизации (как в главе), 0.27 со стандартизацией. При 300 цифры 4, 7 и 9 сливаются в одно облако. Ограничение Rtsne: 3 * perplexity < nrow - 1. Значения функции потерь (KL) при разных perplexity между собой не сравнимы.
+Скрипт занятия 24_multi.R (05.12), как в коде выше: Rtsne(perplexity = 40, max_iter = 5000) --- 55 секунд, доля «своих» ближайших соседей 0.947 (при perplexity 40 и 1000 итераций --- 0.945 за 20 секунд; при значениях по умолчанию --- 0.946 за 18 секунд). Чаще всего ближайшим соседом оказывается другая цифра в парах 4 и 9 (44 цифры из 6000) и 3 и 8 (28). В скрипте set.seed(42) стоит только перед slice_sample(), перед Rtsne() и umap() его нет; в главе зерно оставлено и перед Rtsne(): с ним карта повторяется точно (проверено), без него при каждом рендере получается другая. В скрипте таблица для графика собирается через as_tibble() %>% rename(x = V1, y = V2); as_tibble() на матрице без имен колонок (Rtsne()$Y, результаты umap() и cmdscale()) опирается на устаревшее поведение {tibble} и дает предупреждение («The `x` argument of `as_tibble.matrix()` must have unique column names if `.name_repair` is omitted as of tibble 2.0.0»), поэтому в главе стоит tibble(x = ..., y = ...).
 Шум: 500 точек из 50-мерного нормального распределения. При perplexity = 2 на карте видны сгустки по 2--4 точки, при 30 --- ровное облако.
 Источники (открыты и сверены 03.12): Wattenberg, Viégas, Johnson (2016). How to Use t-SNE Effectively. Distill. https://distill.pub/2016/misread-tsne/ (doi:10.23915/distill.00002) --- шесть уроков: гиперпараметры важны; размеры кластеров ничего не значат; расстояния между кластерами могут ничего не значить; случайный шум не всегда выглядит случайным; иногда видны формы; для топологии нужно несколько карт.
 Структура там, где ее нет: Lötsch, Ultsch (2019), Int. J. Mol. Sci. 21(1):79, doi:10.3390/ijms21010079 --- t-SNE нарисовал кластеры в однородных данных без подгрупп; Bergam, Snoeck, Verma (2025), t-SNE Exaggerates Clusters, Provably, arXiv:2510.07746 (ICLR 2026) --- доказано, что по карте t-SNE нельзя судить о выраженности кластеров во входных данных; Chari, Pachter (2023), The specious art of single-cell genomics, PLOS Comput. Biol., doi:10.1371/journal.pcbi.1011288 --- искажения при сжатии до двух измерений.
 История: SNE --- Hinton, Roweis (2002, NIPS); t-SNE --- van der Maaten, Hinton (2008), JMLR 9: 2579--2605: в исходном пространстве нормальное распределение, на карте --- распределение Стьюдента с тяжелыми хвостами (против «скученности» точек). Джеффри Хинтон --- Нобелевская премия по физике 2024 года (вместе с Джоном Хопфилдом). Про эмбеддинги (по обзорам, первичные тексты не открывал): распределенные представления --- Hinton (1986); нейросетевая языковая модель --- Bengio и др. (2003); word2vec --- Mikolov и др. (2013).
-UMAP: McInnes, Healy, Melville (2018), arXiv:1802.03426; в R --- пакет {uwot} (0.2.5; его же используют {Seurat} и tidymodels), функция umap(). Проверено 03.12 на mnist_small: значения по умолчанию n_neighbors = 15, min_dist = 0.01, metric = "euclidean"; результат --- матрица 6000 x 2 без имен колонок; около 6 секунд (t-SNE --- 17); доля цифр со «своим» ближайшим соседом 0.90 (у t-SNE 0.946); при n_neighbors = 50 --- 0.86, при min_dist = 0.5 --- 0.87. Метод случайный: с set.seed() карта повторяется точно, без него --- другая. Колонку label перед umap() нужно убрать (в черновике занятия multi_draft.R она попадает во входные данные; на результат здесь почти не влияет: 0.9012 против 0.9017). -->
+UMAP: McInnes, Healy, Melville (2018), arXiv:1802.03426; в R --- пакет {uwot} (0.2.5; его же используют {Seurat} и tidymodels), функция umap(). Проверено 03.12 на mnist_small: значения по умолчанию n_neighbors = 15, min_dist = 0.01, metric = "euclidean"; результат --- матрица 6000 x 2 без имен колонок; около 6 секунд (t-SNE --- 17); доля цифр со «своим» ближайшим соседом 0.90 (у t-SNE 0.946); при n_neighbors = 50 --- 0.86, при min_dist = 0.5 --- 0.87. Метод случайный: с set.seed() карта повторяется точно, без него --- другая. В скрипте 24_multi.R колонка label перед umap() убрана. Из скрипта не взят verbose = TRUE (ход вычислений печатается сообщениями, на 500 строках --- 13 строк) и добавлен set.seed(42) перед umap(). Пакет {uwot} собран под R 4.6.1, при загрузке в R 4.6.0 он дает предупреждение --- в чанке стоит #| warning: false. -->
 
 ```{r}
 #| include: false
@@ -358,6 +541,7 @@ plot(noise_tsne$Y)
 ```{r}
 #| include: false
 #| eval: false
+#| warning: false
 # install.packages("uwot")
 library(uwot)
 set.seed(42)
@@ -365,92 +549,21 @@ mnist_umap <- mnist_small %>%
   select(!label) %>%
   umap()
 
+set.seed(42)
 umap_df <- tibble(x = mnist_umap[, 1],
                   y = mnist_umap[, 2],
-                  label = mnist_small$label)
+                  label = mnist_small$label) %>%
+  slice_sample(prop = .2)
 
-umap_df %>%
-  slice_sample(prop = .2) %>%
-  ggplot() +
-  geom_text(aes(x = x, y = y, label = label, colour = as.factor(label))) +
+ggplot(umap_df) +
+  geom_text(aes(x = x,
+                y = y,
+                label = label,
+                colour = as.factor(label)),
+            size = 5) +
   guides(colour = "none") +
+  labs(title = "UMAP for MNIST") +
   theme_minimal()
-```
-
-## Кластерный анализ
-
-::: callout-note
-## В разработке
-
-Этот раздел находится в разработке и будет добавлен в следующих версиях учебника.
-:::
-
-<!-- Решение Ивана 03.12: кластеризацию пишем по скрипту занятия (22_kmeans_hclust_pca.R); k-means и выбор числа кластеров --- на пингвинах, иерархическая кластеризация --- на mtcars; текст --- Иван. Факты проверены в R 4.6.0, {factoextra} 2.0.0, set.seed(42).
-k-means, пингвины (4 измерения, scale(), k = 3, nstart = 10): Gentoo отделены целиком (123); Adelie 127 + 24; Chinstrap 5 + 63 --- не в «своем» кластере 29 птиц из 342. Без nstart одиночный запуск может застрять в худшем решении (на iris --- 36 запусков из 200).
-fviz_cluster() по умолчанию рисует кластеры в осях Dim1 (68.8%) и Dim2 (19.3%) --- это первые две главные компоненты, те же доли дисперсии, что у prcomp() ниже.
-Число кластеров: сумма квадратов внутри кластеров для k = 1...5: 1364, 564, 378, 300, 232; средний силуэт максимален при k = 2 (0.53 против 0.45 при k = 3), и эти два кластера --- ровно Gentoo (123) и все остальные (219); gap-статистика (B = 50) растет до k = 5. Методы не сходятся на трех видах.
-Иерархическая кластеризация, mtcars: dist() --- евклидово расстояние, hclust() по умолчанию --- метод полной связи (complete); 32 машины; первое слияние на высоте 0.30, последнее --- 8.48. При разрезании на 2 кластера (17 и 15 машин) все 14 восьмицилиндровых попадают в один, все 11 четырехцилиндровых --- в другой, шестицилиндровые делятся 3 + 4. t() перед dist() кластеризует переменные вместо машин.
-pheatmap() кластеризует и строки, и столбцы (по умолчанию евклидово расстояние и полная связь); без scale() цвета определяются колонками disp и hp с большими единицами.
-Для сравнения, пингвины: hclust (полная связь), 3 кластера --- Adelie 151 + 14 Chinstrap, Gentoo 123, Chinstrap 54. -->
-
-```{r}
-#| include: false
-#| eval: false
-penguins_scaled <- penguins %>%
-  select(bill_length_mm:body_mass_g) %>%
-  scale()
-
-set.seed(42)
-penguins_3means <- kmeans(penguins_scaled, centers = 3, nstart = 10)
-penguins_3means
-table(penguins$species, penguins_3means$cluster)
-```
-
-```{r}
-#| include: false
-#| eval: false
-penguins %>%
-  select(bill_length_mm:body_mass_g) %>%
-  plot(col = penguins_3means$cluster, pch = as.numeric(penguins$species))
-
-fviz_cluster(penguins_3means, data = penguins_scaled)
-```
-
-```{r}
-#| include: false
-#| eval: false
-fviz_nbclust(penguins_scaled, kmeans, method = "wss")
-fviz_nbclust(penguins_scaled, kmeans, method = "silhouette")
-fviz_nbclust(penguins_scaled, kmeans, method = "gap_stat")
-```
-
-```{r}
-#| include: false
-#| eval: false
-mtcars_hclust <- mtcars %>%
-  scale() %>%
-  dist() %>%
-  hclust()
-plot(mtcars_hclust)
-cutree(mtcars_hclust, k = 2)
-
-# кластеризация переменных, а не машин
-mtcars %>%
-  scale() %>%
-  t() %>%
-  dist() %>%
-  hclust() %>%
-  plot()
-```
-
-```{r}
-#| include: false
-#| eval: false
-# install.packages("pheatmap")
-library(pheatmap)
-mtcars %>%
-  scale() %>%
-  pheatmap()
 ```
 
 ## Многомерное шкалирование
@@ -461,7 +574,23 @@ mtcars %>%
 Этот раздел находится в разработке и будет добавлен в следующих версиях учебника.
 :::
 
-<!-- Решение Ивана 03.12: раздел про многомерное шкалирование добавляем; текст --- Иван. Факты: cmdscale() --- классическое (метрическое) шкалирование по матрице расстояний. eurodist --- встроенные дорожные расстояния (км) между 21 европейским городом, объект класса dist; на карте из cmdscale() север оказывается внизу (Афины вверху, Стокгольм внизу): знак осей произволен, как у главных компонент. На евклидовых расстояниях шкалирование совпадает с АГК: cmdscale(dist(penguins_scaled)) дает те же координаты, что penguins_prcomp$x[, 1:2], с точностью до знака (расхождение 2e-14). У автора есть свой пример: репозиторий city-similarity-map (карта 124 городов по сходству word2vec, МШ). -->
+<!-- Решение Ивана 03.12: раздел про многомерное шкалирование добавляем; текст --- Иван. Факты: cmdscale() --- классическое (метрическое) шкалирование по матрице расстояний. eurodist --- встроенные дорожные расстояния (км) между 21 европейским городом, объект класса dist; на карте из cmdscale() север оказывается внизу (Афины вверху, Стокгольм внизу): знак осей произволен, как у главных компонент. В скрипте 24_multi.R (05.12) шкалирование показано на пингвинах, это первый блок кода ниже (вместо as_tibble() %>% rename(MDS1 = V1, MDS2 = V2) стоит tibble(): у результата cmdscale() нет имен колонок). На евклидовых расстояниях шкалирование совпадает с АГК: координаты из cmdscale() те же, что penguins_pca$x[, 1:2], с точностью до знака (на 333 строках расхождение 2e-14). Второй блок, eurodist, в скрипте отсутствует: это готовая матрица расстояний, на которой шкалирование дает то, чего не дает АГК. У автора есть свой пример: репозиторий city-similarity-map (карта 124 городов по сходству word2vec, МШ). -->
+
+```{r}
+#| include: false
+#| eval: false
+penguins_mds <- penguins %>%
+  select(bill_length_mm:body_mass_g) %>%
+  scale() %>%
+  dist() %>%
+  cmdscale(k = 2)
+
+tibble(MDS1 = penguins_mds[, 1],
+       MDS2 = penguins_mds[, 2]) %>%
+  ggplot() +
+  geom_point(aes(x = MDS1, y = MDS2)) +
+  coord_equal()
+```
 
 ```{r}
 #| include: false
@@ -469,13 +598,6 @@ mtcars %>%
 eurodist_mds <- cmdscale(eurodist, k = 2)
 plot(eurodist_mds[, 1], -eurodist_mds[, 2], type = "n")
 text(eurodist_mds[, 1], -eurodist_mds[, 2], labels = rownames(eurodist_mds))
-
-penguins_mds <- penguins %>%
-  select(bill_length_mm:body_mass_g) %>%
-  scale() %>%
-  dist() %>%
-  cmdscale(k = 2)
-plot(penguins_mds, col = penguins$species)
 ```
 
 ## Сетевой анализ
