@@ -1,7 +1,8 @@
-# Генератор картинки для 370-multivariate: алгоритм Хартигана-Вонга по шагам
-# Четыре панели: случайные начальные центры, начальное разбиение, проверка одной
-# точки (переносить или нет) и итог. Данные: пингвины, две стандартизованные
-# колонки (длина и глубина клюва), три кластера.
+# Генератор картинки для 370-multivariate: алгоритм Хартигана-Вонга, перенос точек по одной
+# Три панели: три переноса подряд, после каждого сразу пересчитываются два центра.
+# Данные и начальные центры те же, что на картинке про алгоритм Ллойда
+# (figures/370-multivariate_kmeans_lloyd.R): 20 случайных пингвинов, две
+# стандартизованные колонки (длина и глубина клюва), три кластера.
 #
 # Алгоритм переписан на R с исходника kmns.f из пакета stats, чтобы записать
 # каждый перенос; результат сверяется с kmeans() ниже.
@@ -10,8 +11,7 @@
 # Запускать из корня репозитория книги: Rscript figures/370-multivariate_kmeans_hw.R
 
 library(tidyverse)
-library(ggtext)     # geom_richtext(): подписи на белой подложке
-library(patchwork)  # сборка четырех панелей
+library(patchwork)  # сборка панелей
 
 # ── Шрифт ────────────────────────────────────────────────────────────────────
 # Golos Text — шрифт картинок книги. Если он не установлен в систему,
@@ -30,14 +30,19 @@ out <- "images/370-multivariate_kmeans_hw.png"
 # ── Данные ───────────────────────────────────────────────────────────────────
 penguins <- palmerpenguins::penguins %>%
   drop_na()
-xs <- penguins %>%
-  select(bill_length_mm, bill_depth_mm) %>%
-  scale()
+n_demo <- 20   # сколько пингвинов берем для демонстрации
 k <- 3
+
+set.seed(42)
+rows <- sample.int(nrow(penguins), n_demo)
+xs <- penguins[rows, ] %>%
+  select(bill_length_mm, bill_depth_mm) %>%
+  scale() %>%
+  unname()
 
 # Те же три строки возьмет kmeans(xs, centers = 3) после set.seed(42)
 set.seed(42)
-start <- sample.int(nrow(xs), k)
+start <- sample.int(n_demo, k)
 
 # ── Алгоритм Хартигана-Вонга с журналом переносов ────────────────────────────
 # Имена переменных как в kmns.f: ic1 - кластер точки, ic2 - запасной кластер,
@@ -156,177 +161,132 @@ hw_trace <- function(a, cen, iter.max = 10L) {
 }
 
 hw <- hw_trace(xs, xs[start, ])
+moves <- hw$moves
 
 # Сверка: kmeans() с тем же зерном дает то же разбиение за то же число итераций
 set.seed(42)
 km <- kmeans(xs, centers = k)
-stopifnot(identical(unname(km$cluster), hw$cluster), km$iter == hw$iter)
-
-# ── Состояния для четырех панелей ────────────────────────────────────────────
-wss <- function(cl) sum((xs - apply(xs, 2, function(v) ave(v, cl)))^2)  # сумма квадратов
-moves <- hw$moves
-example <- 2                                   # какой по счету перенос показываем крупно
-ex <- moves[[example]]
-
-cl_before_ex <- hw$cluster_init                # разбиение перед показанным переносом
-for (mv in moves[seq_len(example - 1)]) cl_before_ex[mv$i] <- mv$to
-cen_before_ex <- if (example == 1) hw$centers_start else moves[[example - 1]]$centers
-changed <- which(hw$cluster != hw$cluster_init)   # точки, сменившие кластер в итоге
-
-pts <- tibble(x = xs[, 1], y = xs[, 2])
-as_centers <- function(mat) tibble(x = mat[, 1], y = mat[, 2], cl = factor(seq_len(k)))
+stopifnot(identical(km$cluster, hw$cluster), km$iter == hw$iter)
+# Алгоритм Ллойда из тех же центров приходит к тому же разбиению (об этом подпись третьей панели)
+stopifnot(identical(kmeans(xs, centers = xs[start, ], algorithm = "Lloyd")$cluster, hw$cluster))
+stopifnot(length(moves) == 3)    # панели ниже рассчитаны на три переноса
 
 # ── Цвета и знаки ────────────────────────────────────────────────────────────
 pal <- c("#257de0", "#f47230", "#00b894")     # кластеры 1, 2, 3; тройка проверена на различимость
 shp <- c(21, 24, 22)                           # круг, треугольник, квадрат: запасной канал к цвету
-ink <- "#191919"; ink2 <- "#666666"; grid_col <- "#e7e7e7"; mute <- "#bdbdbd"
-tint <- function(col, f = 0.6) {               # цвет, разбавленный белым
-  v <- col2rgb(col) / 255
-  rgb(t(v + (1 - v) * f))
-}
+ink <- "#191919"; ink2 <- "#666666"; grid_col <- "#e7e7e7"
 
 # ── Общие части панелей ──────────────────────────────────────────────────────
-mm <- list(                                    # засечки в миллиметрах на стандартизованных осях
-  x = c(35, 40, 45, 50, 55), y = c(14, 16, 18, 20)
-)
-z <- function(v, col) (v - attr(xs, "scaled:center")[col]) / attr(xs, "scaled:scale")[col]
-lab_x <- "Длина клюва, мм"; lab_y <- "Глубина клюва, мм"   # подписываем только левые и нижние панели
+pts <- tibble(x = xs[, 1], y = xs[, 2])
+lab_x <- "Длина клюва"; lab_y <- "Глубина клюва"
+wss <- function(cl) sum((xs - apply(xs, 2, function(v) ave(v, cl)))^2)   # сумма квадратов расстояний до центров
 
 base <- function(title, subtitle, xlab = NULL, ylab = NULL) {
   list(
-    scale_x_continuous(breaks = z(mm$x, 1), labels = mm$x, limits = range(xs[, 1]) + c(-0.15, 0.15)),
-    scale_y_continuous(breaks = z(mm$y, 2), labels = mm$y, limits = range(xs[, 2]) + c(-0.15, 0.15)),
+    scale_x_continuous(limits = range(xs[, 1]) + c(-0.3, 0.3), breaks = -3:3),
+    scale_y_continuous(limits = range(xs[, 2]) + c(-0.3, 0.3), breaks = -3:3),
     scale_fill_manual(values = pal, name = "Кластер", drop = FALSE),
     scale_shape_manual(values = shp, name = "Кластер", drop = FALSE),
+    scale_colour_manual(values = pal, drop = FALSE, guide = "none"),
     guides(fill = guide_legend(override.aes = list(size = 3.2, stroke = 0.4))),
     coord_equal(),
     labs(title = title, subtitle = subtitle, x = xlab, y = ylab),
-    theme_minimal(base_size = 12, base_family = fam),
+    theme_minimal(base_size = 11, base_family = fam),
     theme(
       panel.grid.minor = element_blank(),
       panel.grid.major = element_line(colour = grid_col, linewidth = 0.3),
-      axis.text = element_text(colour = ink2, size = 9),
-      axis.title = element_text(colour = ink2, size = 10),
-      plot.title = element_text(face = "bold", size = 12, colour = ink, margin = margin(b = 3)),
-      plot.subtitle = element_text(size = 9.5, colour = ink2, lineheight = 1.15, margin = margin(b = 6)),
+      axis.text = element_blank(),
+      axis.title = element_text(colour = ink2, size = 9),
+      plot.title = element_text(face = "bold", size = 11, colour = ink, margin = margin(b = 3)),
+      plot.subtitle = element_text(size = 8.8, colour = ink2, lineheight = 1.15, margin = margin(b = 5)),
       plot.title.position = "plot"
     )
   )
 }
 
-# Точки, раскрашенные по кластерам
-cluster_points <- function(cl, faded = FALSE, legend = FALSE) {
+# Точки, раскрашенные по кластерам; moved - перенесенная точка (обводим)
+cluster_points <- function(cl, moved, legend = FALSE) {
   d <- pts %>% mutate(cl = factor(cl, levels = seq_len(k)))
-  if (faded) {
-    geom_point(data = d, aes(x, y, shape = cl, fill = I(tint(pal)[cl])),
-               colour = "white", size = 1.9, stroke = 0.25, show.legend = FALSE)
-  } else {
-    geom_point(data = d, aes(x, y, shape = cl, fill = cl),
-               colour = "white", size = 1.9, stroke = 0.25, show.legend = legend)
-  }
-}
-
-# Центры: крупные кружки с номером кластера
-center_marks <- function(mat) {
-  d <- as_centers(mat)
   list(
-    geom_point(data = d, aes(x, y, fill = cl), shape = 21, colour = "white",
-               size = 6.4, stroke = 1.1, show.legend = FALSE),
-    geom_text(data = d, aes(x, y, label = cl), colour = "white", fontface = "bold",
-              size = 3.5, family = fam)
+    geom_point(data = d, aes(x, y, shape = cl, fill = cl),
+               colour = "white", size = 2.7, stroke = 0.35, show.legend = legend),
+    geom_point(data = d[moved, ], aes(x, y, shape = cl, fill = cl),
+               colour = ink, size = 3.3, stroke = 0.9, show.legend = FALSE)
   )
 }
 
-# Отрезок от точки from до центра to, не доходящий до кружка центра
-shorten <- function(from, to, gap = 0.19) {
-  v <- to - from
-  len <- sqrt(sum(v^2))
-  from + v * (len - gap) / len
+# Центры: кружки с номером кластера
+center_marks <- function(mat) {
+  d <- tibble(x = mat[, 1], y = mat[, 2], cl = factor(seq_len(k)))
+  list(
+    geom_point(data = d, aes(x, y, fill = cl), shape = 21, colour = "white",
+               size = 5.4, stroke = 1, show.legend = FALSE),
+    geom_text(data = d, aes(x, y, label = cl), colour = "white", fontface = "bold",
+              size = 3, family = fam)
+  )
 }
 
-# ── Панель 1: случайные начальные центры ─────────────────────────────────────
-p1 <- ggplot() +
-  geom_point(data = pts, aes(x, y), shape = 21, fill = mute, colour = "white",
-             size = 1.9, stroke = 0.25) +
-  center_marks(xs[start, ]) +
-  base("1. Три случайные точки — начальные центры",
-       "Номер в кружке — номер кластера.\nОстальные точки пока ничьи",
-       ylab = lab_y)
+# Прежние места центров (кольца) и стрелки к новым; gap - радиус кружка центра в единицах осей
+center_moves <- function(from, to, gap = 0.2) {
+  d <- map_dfr(seq_len(k), function(l) {
+    v <- to[l, ] - from[l, ]
+    len <- sqrt(sum(v^2))
+    if (len < 0.05) return(NULL)               # центр остался на месте
+    end <- from[l, ] + v * max(len - gap, 0) / len
+    tibble(x = from[l, 1], y = from[l, 2], xend = end[1], yend = end[2],
+           cl = factor(l, levels = seq_len(k)),
+           arrow = len > gap + 0.12)           # при коротком сдвиге стрелку не видно под кружком
+  })
+  if (nrow(d) == 0) return(NULL)
+  list(
+    geom_point(data = d, aes(x, y, colour = cl), shape = 21, fill = NA,
+               size = 5.4, stroke = 0.9, show.legend = FALSE),
+    geom_segment(data = filter(d, arrow), aes(x = x, y = y, xend = xend, yend = yend),
+                 colour = ink, linewidth = 0.45,
+                 arrow = arrow(length = unit(4, "pt"), type = "closed"))
+  )
+}
 
-# ── Панель 2: начальное разбиение ────────────────────────────────────────────
-arrows <- map_dfr(seq_len(k), function(l) {
-  end <- shorten(xs[start[l], ], hw$centers_start[l, ])
-  tibble(x = xs[start[l], 1], y = xs[start[l], 2], xend = end[1], yend = end[2])
+# ── Три панели: состояние после каждого переноса ─────────────────────────────
+titles <- c("1. Первый перенос", "2. Второй перенос", "3. Третий перенос — и конец")
+cl <- hw$cluster_init
+panels <- map(seq_along(moves), function(s) {
+  mv <- moves[[s]]
+  cl[mv$i] <<- mv$to
+  cen_before <- if (s == 1) hw$centers_start else moves[[s - 1]]$centers
+  last <- s == length(moves)
+  ggplot() +
+    cluster_points(cl, moved = mv$i, legend = last) +
+    center_moves(cen_before, mv$centers) +
+    center_marks(mv$centers) +
+    base(titles[s],
+         sprintf("Кластер %d: −%.2f, кластер %d: +%.2f.\nСумма квадратов: %.1f%s",
+                 mv$from, mv$r1, mv$to, mv$r2, wss(cl), if (last) ", как у Ллойда" else ""),
+         xlab = lab_x, ylab = if (s == 1) lab_y)
 })
-p2 <- ggplot() +
-  cluster_points(hw$cluster_init) +
-  geom_segment(data = arrows, aes(x = x, y = y, xend = xend, yend = yend),
-               colour = ink, linewidth = 0.45,
-               arrow = arrow(length = unit(4.5, "pt"), type = "closed")) +
-  geom_point(data = arrows, aes(x, y), shape = 21, fill = "white", colour = ink,
-             size = 2.2, stroke = 0.7) +
-  center_marks(hw$centers_start) +
-  base("2. Каждая точка идет к ближайшему центру",
-       sprintf("Центры переезжают в средние своих точек (стрелки).\nСумма квадратов расстояний до центров: %.1f",
-               wss(hw$cluster_init)))
-
-# ── Панель 3: проверка одной точки ───────────────────────────────────────────
-pt <- xs[ex$i, ]
-segs <- bind_rows(
-  tibble(l = ex$from, label = sprintf("−%.2f", ex$r1)),
-  tibble(l = ex$to,   label = sprintf("+%.2f", ex$r2))
-) %>%
-  mutate(x = pt[1], y = pt[2],
-         xend = map_dbl(l, ~ shorten(pt, cen_before_ex[.x, ])[1]),
-         yend = map_dbl(l, ~ shorten(pt, cen_before_ex[.x, ])[2]),
-         xc = cen_before_ex[l, 1] + 0.28 * sign(cen_before_ex[l, 1] - x),   # подпись над центром,
-         yc = cen_before_ex[l, 2] + 0.38)                                    # со сдвигом от точки
-p3 <- ggplot() +
-  cluster_points(cl_before_ex, faded = TRUE) +
-  geom_segment(data = segs, aes(x = x, y = y, xend = xend, yend = yend),
-               colour = ink, linewidth = 0.45) +
-  center_marks(cen_before_ex) +
-  geom_point(data = tibble(x = pt[1], y = pt[2], cl = factor(ex$from, levels = seq_len(k))),
-             aes(x, y, shape = cl, fill = cl), colour = ink, size = 3.4, stroke = 0.9,
-             show.legend = FALSE) +
-  geom_richtext(data = segs, aes(xc, yc, label = label), family = fam, size = 3.3,
-                fontface = "bold", colour = ink, fill = "white", label.colour = NA,
-                label.padding = unit(c(1.5, 2.5, 1.5, 2.5), "pt")) +
-  base("3. Точки проверяются по одной",
-       sprintf(paste0("Обведенная точка уйдет из кластера %d в кластер %d:\n",
-                      "сумма квадратов кластера %d уменьшится на %.2f,\n",
-                      "кластера %d вырастет на %.2f. Выгодно — переносим"),
-               ex$from, ex$to, ex$from, ex$r1, ex$to, ex$r2),
-       xlab = lab_x, ylab = lab_y)
-
-# ── Панель 4: итог ───────────────────────────────────────────────────────────
-p4 <- ggplot() +
-  cluster_points(hw$cluster, legend = TRUE) +
-  geom_point(data = pts[changed, ] %>% mutate(cl = factor(hw$cluster[changed], levels = seq_len(k))),
-             aes(x, y, shape = cl, fill = cl), colour = ink, size = 2.8, stroke = 0.8,
-             show.legend = FALSE) +
-  center_marks(hw$centers) +
-  base("4. Больше переносить нечего — конец",
-       sprintf(paste0("После каждого переноса два центра пересчитываются.\n",
-                      "В итоге кластер сменили %d точек (обведены),\n",
-                      "сумма квадратов расстояний до центров: %.1f"),
-               length(changed), wss(hw$cluster)),
-       xlab = lab_x)
 
 # ── Сборка ───────────────────────────────────────────────────────────────────
-p <- wrap_plots(p1, p2, p3, p4, ncol = 2) +
+p <- wrap_plots(panels, ncol = 3) +
   plot_layout(guides = "collect") +
   plot_annotation(
-    title = "k-means: алгоритм Хартигана-Вонга по шагам",
+    title = "Алгоритм Хартигана-Вонга: точки переносятся по одной",
+    subtitle = paste(
+      "Начало как у алгоритма Ллойда: случайные центры, точки идут к центрам, центры идут к точкам.",
+      sprintf("Сумма квадратов в этот момент: %.1f. Дальше точки проверяются по одной: точку (обведена) переносят", wss(hw$cluster_init)),
+      "в другой кластер, если сумма квадратов ее кластера уменьшится сильнее, чем вырастет у нового.",
+      "Центры двух кластеров пересчитываются сразу после переноса (кольца — их прежние места).",
+      sep = "\n"),
     theme = theme(plot.title = element_text(family = fam, face = "bold", size = 14, colour = ink,
-                                            margin = margin(b = 8)))
+                                            margin = margin(b = 6)),
+                  plot.subtitle = element_text(family = fam, size = 9.5, colour = ink2, lineheight = 1.2,
+                                               margin = margin(b = 10)))
   ) &
   theme(legend.position = "bottom",
-        legend.title = element_text(size = 10, colour = ink2),
-        legend.text = element_text(size = 10, colour = ink2),
+        legend.title = element_text(size = 9.5, colour = ink2),
+        legend.text = element_text(size = 9.5, colour = ink2),
         legend.margin = margin(t = 0))
 
-ggsave(out, p, width = 8.4, height = 9.1, dpi = 300, device = ragg::agg_png)
+ggsave(out, p, width = 8.4, height = 5, dpi = 300, device = ragg::agg_png)
 
 # Предпросмотр в панели Plots (требует AGG-бэкенда, см. блок "Шрифт" выше)
 if (interactive()) print(p)
