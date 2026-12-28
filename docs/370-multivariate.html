@@ -433,10 +433,10 @@ window.Quarto = {
     <h2 id="toc-title">Содержание</h2>
    
   <ul>
-  <li><a href="#sec-dim_red" id="toc-sec-dim_red" class="nav-link active" data-scroll-target="#sec-dim_red"><span class="header-section-number">24.1</span> Уменьшение размерности</a></li>
-  <li><a href="#sec-dim_red_pca" id="toc-sec-dim_red_pca" class="nav-link" data-scroll-target="#sec-dim_red_pca"><span class="header-section-number">24.2</span> Анализ главных компонент (principal component analysis)</a></li>
-  <li><a href="#t-sne" id="toc-t-sne" class="nav-link" data-scroll-target="#t-sne"><span class="header-section-number">24.3</span> t-SNE</a></li>
-  <li><a href="#кластерный-анализ" id="toc-кластерный-анализ" class="nav-link" data-scroll-target="#кластерный-анализ"><span class="header-section-number">24.4</span> Кластерный анализ</a></li>
+  <li><a href="#sec-cluster" id="toc-sec-cluster" class="nav-link active" data-scroll-target="#sec-cluster"><span class="header-section-number">24.1</span> Кластерный анализ</a></li>
+  <li><a href="#sec-dim_red" id="toc-sec-dim_red" class="nav-link" data-scroll-target="#sec-dim_red"><span class="header-section-number">24.2</span> Уменьшение размерности</a></li>
+  <li><a href="#sec-dim_red_pca" id="toc-sec-dim_red_pca" class="nav-link" data-scroll-target="#sec-dim_red_pca"><span class="header-section-number">24.3</span> Анализ главных компонент (principal component analysis)</a></li>
+  <li><a href="#t-sne" id="toc-t-sne" class="nav-link" data-scroll-target="#t-sne"><span class="header-section-number">24.4</span> t-SNE</a></li>
   <li><a href="#многомерное-шкалирование" id="toc-многомерное-шкалирование" class="nav-link" data-scroll-target="#многомерное-шкалирование"><span class="header-section-number">24.5</span> Многомерное шкалирование</a></li>
   <li><a href="#сетевой-анализ" id="toc-сетевой-анализ" class="nav-link" data-scroll-target="#сетевой-анализ"><span class="header-section-number">24.6</span> Сетевой анализ</a></li>
   <li><a href="#другие-методы-многомерного-анализа-данных" id="toc-другие-методы-многомерного-анализа-данных" class="nav-link" data-scroll-target="#другие-методы-многомерного-анализа-данных"><span class="header-section-number">24.7</span> Другие методы многомерного анализа данных</a></li>
@@ -472,34 +472,243 @@ window.Quarto = {
 
 
 <p><strong>Многомерные методы анализа данных</strong> — методы работы с данными, в которых много колонок. Мы уже сталкивались с некоторыми многомерными методами, например, с множественной линейной регрессией (<a href="340-lm.html#sec-lm_mult" class="quarto-xref"><span>Глава 21.5</span></a>). Поэтому вы знаете, что многомерность создает новые проблемы. Например, при множественных корреляциях или попарных сравнениях возникает проблема множественных сравнений, а при использовании множественной регрессии лишние предикторы могут ловить только шум и приводить к переобучению (если говорить в терминах машинного обучения). Короче говоря, больше — не значит лучше. Нужно четко понимать, зачем мы используем данные и что пытаемся измерить.</p>
-<p>Однако в некоторых случаях мы в принципе не можем ничего интересного сделать с маленьким набором переменных. Много ли мы можем измерить личностным тестом с одним единственным вопросом? Можем ли мы точно оценить уровень интеллекта по успешности выполнения одного единственного задания? Очевидно, что нет. Более того, даже концепция интеллекта в современном его представлении появилась во многом благодаря разработке многомерных методов анализа! Ну или наоборот: исследования интеллекта подстегнули развитие многомерных методов.</p>
-<section id="sec-dim_red" class="level2" data-number="24.1">
-<h2 data-number="24.1" class="anchored" data-anchor-id="sec-dim_red"><span class="header-section-number">24.1</span> Уменьшение размерности</h2>
-<p>Представьте многомерное пространство, где каждая колонка — это отдельная ось, а каждая строка задает координаты одной точки в этом пространстве. Мы получим многомерную диаграмму рассеяния.</p>
-<p>Многомерную диаграмму рассеяния, к сожалению, нельзя нарисовать, поэтому нарисуем несколько двухмерных диаграмм рассеяния для отображения всех попарных сочетаний колонок набора данных <code>penguins</code>.</p>
-<!--# Написать про датасет пингвины -->
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: package 'ggplot2' was built under R version 4.6.1</code></pre>
+<p>Однако в некоторых случаях мы в принципе не можем ничего интересного сделать с маленьким набором переменных. Много ли мы можем измерить личностным тестом с одним-единственным вопросом? Можем ли мы точно оценить уровень интеллекта по успешности выполнения одного-единственного задания? Очевидно, что нет. Более того, даже концепция интеллекта в современном его представлении появилась во многом благодаря разработке многомерных методов анализа! Ну или наоборот: исследования интеллекта подстегнули развитие многомерных методов.</p>
+<section id="sec-cluster" class="level2" data-number="24.1">
+<h2 data-number="24.1" class="anchored" data-anchor-id="sec-cluster"><span class="header-section-number">24.1</span> Кластерный анализ</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(palmerpenguins)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>penguins <span class="ot">&lt;-</span> penguins <span class="sc">%&gt;%</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(bill_length_mm<span class="sc">:</span>body_mass_g)</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>penguins <span class="sc">%&gt;%</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(bill_length_mm<span class="sc">:</span>body_mass_g) <span class="sc">%&gt;%</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot</span>(<span class="at">col =</span> penguins<span class="sc">$</span>species)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Уведомление</span>В разработке
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Этот раздел находится в разработке и будет добавлен в следующих версиях учебника.</p>
+</div>
+</div>
+<!-- Решение Ивана 05.12: за основу главы берем скрипты занятий 23_clustering.R и 24_multi.R (репозиторий blastim_2026_autumn_rstats, коммит 71dee24); текст --- Иван. Порядок как на занятии: сначала кластерный анализ, потом уменьшение размерности. Ниже код из 23_clustering.R по порядку; не взяты строки ?kmeans и iris (вызов справки и печать таблицы в консоль). Факты проверены 05.12 в R 4.6.0, {factoextra} 2.0.0, {pheatmap} 1.0.13.
+Пингвины: после drop_na() остается 333 строки (Adelie 146, Chinstrap 68, Gentoo 119); из 342 птиц с измерениями девять убраны из-за пропуска в колонке sex.
+k-means, код из текста Ивана (проверено 06.12): три вызова подряд --- kmeans(penguins_scaled, centers = 3), то же с iter.max = 50, то же с iter.max = 50 и nstart = 10, перед каждым set.seed(42) --- дают одно и то же разбиение: размеры кластеров 129, 85 и 119, сумма квадратов внутри кластеров 369.7 (по кластерам 120.7, 109.5, 139.5), between_SS / total_SS = 72.2%. Объект класса kmeans --- список из 9 элементов (cluster, centers, totss, withinss, tot.withinss, betweenss, size, iter, ifault). Gentoo отделены целиком (119); Adelie 124 + 22; Chinstrap 5 + 63 --- не в «своем» кластере 27 птиц из 333. Номера кластеров произвольны: при зернах 1 и 2 (nstart = 10) разбиение то же, а номера другие. Печать объекта --- 27 строк, вектор кластеров в ней уже есть; penguins_3means$cluster печатает его еще раз (9 строк). kmeans() без centers --- ошибка «'centers' must be a number or a matrix». Стандартные отклонения колонок: 5.47, 1.97, 14.0 и 805.
+Алгоритмы: по умолчанию algorithm = "Hartigan-Wong" (Hartigan, Wong, 1979; по-русски Хартигана-Вонга). Он переносит точки по одной и сразу пересчитывает оба затронутых центра; на пингвинах сходится за 2 или 3 итерации при любом из 200 зерен, предел iter.max = 10 ни разу не достигнут, предупреждений нет. Схема «отнести все точки к ближайшим центрам, пересчитать все центры, повторить» --- это алгоритм Ллойда (algorithm = "Lloyd", он же "Forgy"): ему здесь нужно от 3 до 11 итераций, и при iter.max = 10 в 20 запусках из 200 выходит предупреждение «did not converge in 10 iterations». При nstart = 10 разбиение у Hartigan-Wong, Lloyd и MacQueen одно и то же. Справка ?kmeans: «The Hartigan-Wong algorithm generally does a better job than either of those, but trying several random starts (nstart > 1) is often recommended»; начальные центры --- случайные различные строки данных.
+Один запуск (nstart = 1), 200 зерен: 93 раза сумма квадратов 369.7, 55 раз 370.9, 52 раза 474 (заметно хуже). С nstart = 10: 198 раз 369.7 и 2 раза 370.9.
+fviz_cluster() с choose.vars = c(2, 3) рисует кластеры в осях bill_depth_mm и flipper_length_mm (стандартизованных); кластеры 1 и 2 в этой проекции сильно перекрываются. Без choose.vars оси --- Dim1 (68.6%) и Dim2 (19.5%): это первые две главные компоненты, те же доли дисперсии, что у prcomp() ниже.
+Число кластеров (fviz_nbclust(), k от 1 до 10): сумма квадратов внутри кластеров для k = 1...5 --- 1328, 551, 370, 293, 228; средний силуэт максимален при k = 2 (0.53 против 0.45 при k = 3), и эти два кластера --- ровно Gentoo (119) и все остальные (214); gap-статистика (100 бутстреп-выборок, зерно 42 перед первым из трех вызовов) отмечает k = 4. Три метода дают три разных ответа, и ни один не совпадает с числом видов.
+Иерархическая кластеризация, mtcars: dist() по умолчанию считает евклидово расстояние; в скрипте отдельно показан method = "manhattan" --- печать этой матрицы расстояний (32 машины, 496 пар) занимает 256 строк. hclust() по умолчанию --- метод полной связи (complete); объект класса hclust --- список из 7 элементов (merge, height, order, labels, method, call, dist.method); первое слияние на высоте 0.30, последнее --- 8.48. cutree(k = 3): кластеры из 5, 15 и 12 машин. Все 11 четырехцилиндровых и 4 шестицилиндровые --- в одном; 12 из 14 восьмицилиндровых --- в другом; в третьем Mazda RX4, Mazda RX4 Wag, Ferrari Dino (шесть цилиндров), Ford Pantera L и Maserati Bora (восемь). t() перед dist() кластеризует переменные вместо машин: на верхнем уровне mpg, drat, qsec, vs, am, gear против cyl, disp, hp, wt, carb.
+pheatmap(mtcars, scale = "column") стандартизует колонки до кластеризации: деревья строк и столбцов совпадают с hclust(dist(scale(mtcars))) (проверено). Без scale и цвета, и расстояния определяются колонками disp и hp с большими единицами.
+Для сравнения, пингвины: hclust() с полной связью, 3 кластера --- Adelie 145 + 1, Chinstrap 6 + 62, Gentoo 119 (не в «своем» кластере 7 птиц). -->
+<p>В качестве примера мы возьмем датасет с пингвинами. В нем есть несколько количественных колонок: длина и глубина клюва в миллиметрах, длина плавника в миллиметрах и масса пингвина в граммах.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>penguins <span class="ot">&lt;-</span> palmerpenguins<span class="sc">::</span>penguins <span class="sc">%&gt;%</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Для начала попробуем визуализировать эти четыре колонки. Раскрасим точки согласно виду пингвинов.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>penguins <span class="sc">%&gt;%</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(bill_length_mm<span class="sc">:</span>body_mass_g) <span class="sc">%&gt;%</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot</span>(<span class="at">col =</span> penguins<span class="sc">$</span>species)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="370-multivariate_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="370-multivariate_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>Даже представить, как устроены многомерные данные, очень трудно, а ведь мы отобразили только четыре числовых колонки! Понять связи между отдельными переменными мы можем, если посмотрим на каждую диаграмму рассеяния по отдельности, но и то если их не слишком много. Но связи в многомерных данных могут быть гораздо более сложными и на простых диаграммах рассеяния их иногда нельзя заметить. Это как смотреть на тени, поворачивая какой-нибудь предмет различными сторонами.</p>
+<p>Метод k-means позволяет разделить все точки на несколько кластеров. Основная цель метода — найти такие точки, чтобы квадратичное расстояние до них всех точек внутри кластера было минимальным. Такие точки называются центрами кластеров или <strong>центроидами</strong> <em>(centroids)</em>. Их должно быть <span class="math inline">\(k\)</span> штук — столько, сколько мы хотим получить кластеров.</p>
+<p>Есть несколько алгоритмов, которые в целом различаются незначительно. По умолчанию используется алгоритм Хартинга-Вонга, и он довольно простой:</p>
+<ol type="1">
+<li>Начинаем с того, что берем в качестве центроидов случайные точки из наших данных.</li>
+<li>Считаем расстояние для каждой точки до всех центроидов.</li>
+<li>Относим каждую точку к кластеру, расстояние до центра которого минимальное.</li>
+<li>Пересчитываем центроид как среднее арифметическое всех точек кластера.</li>
+<li>Повторяем пункты 2–4 пока результат не перестанет улучшаться или же пока не закончится заданное число итераций.</li>
+</ol>
+<!--# ЗДЕСЬ ДОЛЖНА БЫТЬ СЕРИЯ КАРТИНОК С ИЛЛЮСТАРЦИЕЙ МЕТОДА -->
+<!-- Решение Ивана 15.12: в тексте рассказываем все три алгоритма функции kmeans() --- Ллойда, Маккуина и Хартигана-Вонга (два главных и третий между ними). Решение 14.12 про картинки в силе: пока без картинок, картинки Иван сделает позже в своем стиле. Черновые картинки от 06.12, скрипты к ним и скрипт со сравнением трех алгоритмов лежат в приватном репозитории планирования (author-drafts/370-drafts).
+Факты для текста про три алгоритма (R 4.6.0; устройство сверено с исходниками R 4.6.0, файлы kmeans.c и kmns.f, и с кодом самой функции kmeans(); числа посчитаны 06.12 и 15.12).
+Имена. У аргумента algorithm четыре значения: "Hartigan-Wong", "Lloyd", "Forgy" и "MacQueen"; "Lloyd" и "Forgy" запускают один и тот же код, поэтому алгоритмов три. По-русски: Ллойд, Маккуин (так в русской Википедии), Хартиган и Вонг (Hartigan --- Хартиган, без «н» после «и»). Работы по списку литературы в ?kmeans: Lloyd 1957 (напечатана в 1982), Forgy 1965, MacQueen 1967, Hartigan и Wong 1979. Название k-means впервые появилось у Маккуина (английская Википедия); по справке ?kmeans, словом k-means иногда называют не метод, а один конкретный алгоритм, чаще всего алгоритм Маккуина, реже Ллойда и Forgy.
+Общее. Цель одна: сделать как можно меньше сумму квадратов расстояний от точек до центров своих кластеров. Начальные центры --- k случайных различных строк данных. Начало у всех трех одинаковое: все точки относятся к ближайшим центрам, центры переносятся в средние своих точек. Сумма квадратов не растет ни на одном шаге ни у одного из алгоритмов. Все три останавливаются в локальном минимуме, поэтому всем трем нужен nstart.
+Чем различаются: двумя вещами. Первая --- когда пересчитываются центры: после того как распределены все точки (Ллойд) или сразу после переноса каждой точки (Маккуин, Хартиган-Вонг). Вторая --- по какому правилу точка меняет кластер: переходит к ближайшему центру (Ллойд, Маккуин) или туда, где от переноса уменьшится общая сумма квадратов (Хартиган-Вонг). Маккуин совпадает с Ллойдом по правилу и с Хартиганом-Вонгом по порядку пересчета; по устройству он между ними.
+Алгоритм Ллойда, algorithm = "Lloyd" ("Forgy" --- другое имя того же алгоритма): пять шагов из списка выше. Один круг: все точки относятся к ближайшим центрам, потом все центры пересчитываются как средние своих точек. Остановка: круг, на котором ни одна точка не сменила кластер; этот последний круг входит в iter. Если кругов не хватило, выходит предупреждение «did not converge in 10 iterations».
+Алгоритм Маккуина, algorithm = "MacQueen". Начало то же. Дальше точки перебираются по одной, в порядке строк: если ближайший к точке центр --- не центр ее кластера, точка переходит в тот кластер, и два центра (прежнего и нового кластера) пересчитываются сразу, до проверки следующей точки. Остановка: полный проход по всем точкам без единого переноса; iter --- число проходов вместе с этим последним, начальное распределение в iter не входит. Если проходов не хватило, предупреждение то же, что у Ллойда. Каждый перенос уменьшает сумму квадратов (проверено на 200 стартах).
+Алгоритм Хартигана-Вонга, algorithm = "Hartigan-Wong", работает по умолчанию. Начало то же: случайные центры, точки к ближайшим центрам, центры в средние. Дальше точки перебираются по одной: точку переносят в другой кластер, если от этого уменьшается общая сумма квадратов, и центры двух кластеров пересчитываются сразу, до проверки следующей точки. Остановка: полный проход по всем точкам без единого переноса; iter --- число проходов.
+Критерий переноса точки из кластера A в кластер B у Хартигана-Вонга: n_B / (n_B + 1) * d_B^2 < n_A / (n_A - 1) * d_A^2, где d --- расстояние от точки до центра, n --- размер кластера. Правая часть --- на сколько уменьшится сумма квадратов кластера A, левая --- на сколько вырастет сумма квадратов кластера B (проверено: после каждого переноса общая сумма квадратов убывает ровно на эту разницу). Из-за множителей точку иногда выгодно перенести, даже если по расстоянию свой центр чуть ближе; правило «к ближайшему центру» таких переносов не делает. В обратную сторону различия нет: если чужой центр ближе своего, критерий Хартигана-Вонга тоже выполнен (левый множитель меньше единицы, правый больше).
+Где останавливаются. Ллойд и Маккуин останавливаются на разбиениях одного рода: у каждой точки центр своего кластера --- ближайший. У Хартигана-Вонга условие строже: ни один перенос одной точки уже не уменьшает сумму квадратов. Проверка (четыре колонки, все 333 пингвина, k = 3, 200 случайных стартов): Хартиган-Вонг, запущенный из итоговых центров Ллойда, что-то изменил в 78 стартах, из итоговых центров Маккуина --- в 85 (сумма квадратов уменьшалась на 0.004–0.33); Ллойд и Маккуин, запущенные из итоговых центров Хартигана-Вонга, не изменили ничего ни в одном из 200 стартов, и друг после друга тоже ничего не меняют.
+Насколько различаются результаты (те же 200 стартов, все три алгоритма из одних и тех же центров, iter.max = 100; номера кластеров сопоставлены). Одно и то же разбиение: Хартиган-Вонг и Ллойд --- в 117 стартах, Хартиган-Вонг и Маккуин --- в 114, Ллойд и Маккуин --- в 163. Расхождение в 1, 2 или 3 точки: 64, 74 и 20 стартов; от 4 до 20 точек: 13, 10 и 9; разные решения: 6, 2 и 8. Сумма квадратов у Хартигана-Вонга меньше, чем у Ллойда, в 75 стартах и больше в 8; меньше, чем у Маккуина, в 85 и больше в 1; у Маккуина меньше, чем у Ллойда, в 13 и больше в 24. Наименьшая из трех сумм у Хартигана-Вонга в 192 стартах из 200. При расхождении до трех точек разница сумм не больше 0.16 (при сумме около 370). По результату Маккуин не между двумя другими, а рядом с Ллойдом.
+Какие решения получаются из одного старта (те же 200 стартов). Плохое решение с суммой около 474: Хартиган-Вонг --- 52 старта, Ллойд --- 52, Маккуин --- 54; 49 стартов плохие у всех трех. От неудачного начала не спасает ни один алгоритм, спасает nstart. У Хартигана-Вонга всего три разных итога: 369.653 (93 старта), 370.872 (55) и 474.015 (52). У Ллойда девять разных значений итоговой суммы, у Маккуина восемь: кроме тех же трех, это 369.657, 370.886, 371.024, 371.126, 371.203 (только у Ллойда) и 474.111. Лучшее разбиение (369.653) с первого раза: Хартиган-Вонг --- 93 старта, Ллойд --- 75, Маккуин --- 67.
+Сколько проходов нужно (те же 200 стартов, k = 3): Ллойду от 3 до 16 кругов (медиана 7), в 20 стартах больше 10, то есть при iter.max = 10 выйдет предупреждение; Маккуину от 2 до 8 проходов (медиана 5); Хартигану-Вонгу 2 или 3. Счет у каждого свой: у Ллойда первый круг с начальным распределением входит в iter, у Маккуина и Хартигана-Вонга начальное распределение не считается. При k = 4: Ллойд от 3 до 29 (больше 10 в 46 стартах), Маккуин от 2 до 16 (больше 10 в 4), Хартиган-Вонг от 2 до 5. При k = 2 все три алгоритма дали одно разбиение во всех 200 стартах.
+С nstart = 10 и iter.max = 50 (зерно 42, как в тексте) все три дают одно разбиение: 85, 119 и 129, сумма 369.652732. Справка ?kmeans: «The Hartigan-Wong algorithm generally does a better job than either of those, but trying several random starts (nstart > 1) is often recommended».
+Зерно 42, код из текста выше (четыре колонки): после начального разбиения (129, 82 и 122, сумма квадратов 379.8) Хартиган-Вонг делает 7 переносов, итог 129, 85 и 119 (369.653); Маккуин из тех же центров --- 3 переноса за первый проход (iter = 2), разбиение то же; Ллойд --- 3 круга, 369.657, в другом кластере одна точка.
+Демонстрация на маленькой выборке, где алгоритмы видны целиком: 20 случайных пингвинов (set.seed(42) и sample.int(333, 20)), две стандартизованные колонки (bill_length_mm и bill_depth_mm), k = 3, начальные центры --- set.seed(42) и sample.int(20, 3). Ллойд: сумма квадратов 33.7 после первого распределения точек, 15.5 после пересчета центров, на втором круге кластер меняют три точки (12.6), после пересчета 9.6, на третьем круге ничего не меняется, iter = 3. Хартиган-Вонг из того же начала: три переноса по одной точке, те же три точки, суммы 15.5, 14.4, 11.8 и 9.6, разбиение то же. Маккуин на этой выборке делает те же три переноса в том же порядке (точки 14, 17 и 18), по ней его от Хартигана-Вонга не отличить. На маленьких выборках итоги совпадают не всегда: при зерне 42 из двенадцати размеров выборки от 18 до 60 в пяти разбиения Ллойда и Хартигана-Вонга разные, и сумма квадратов меньше у Хартигана-Вонга; Маккуин в трех из этих пяти совпал с Хартиганом-Вонгом (24, 25 и 27 пингвинов), в двух --- с Ллойдом (36 и 40).
+Все 333 пингвина, две колонки, зерно 42: начальное разбиение 140, 72 и 121 (сумма квадратов 191.5); Хартиган-Вонг --- 17 переносов, итог 148, 64 и 121 (182.585), в двух переносах из 17 свой центр был ближе по расстоянию; Маккуин --- 15 переносов, разбиение то же; Ллойд --- 4 круга, 182.598, в другом кластере одна точка.
+Пошаговые записи алгоритмов в черновых скриптах сверены с kmeans(): hw_trace() (Хартиган-Вонг, переписана с kmns.f) и macqueen_trace() (Маккуин, переписана с kmeans.c) --- по 1500 запусков (5 наборов данных, k = 2, 3 и 5, по 100 зерен), кластеры, центры и iter совпали во всех. -->
+<p>Теперь запустим k-means в R. Для этого нам не нужны никакие дополнительные пакеты, функция <code>kmeans()</code> является часть встроенного пакета <code>{stats}</code>. Перед запуском <code>kmeans()</code> нам нужно преобразовать данные. Это нужно делать для всех многомерных методов, когда у нас данные представлены в разных единицах, иначе шкала с большими единицами измерениями «победит» шкалу с меньшими единицами измерениями. Преобразование колонок можно делать и когда единицы одинаковые, но тут уже решение не будет таким одназначным: приемлемы оба варианта, иногда имеет смысл сохранить исходные шкалы. В нашем случае используются разные единицы измерения, и разброс по массе пингвинах в граммах гораздо больше, чем разброс по миллиметрам в остальных колонках:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>penguins <span class="sc">%&gt;%</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(bill_length_mm<span class="sc">:</span>body_mass_g) <span class="sc">%&gt;%</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), sd))</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 4
+  bill_length_mm bill_depth_mm flipper_length_mm body_mass_g
+           &lt;dbl&gt;         &lt;dbl&gt;             &lt;dbl&gt;       &lt;dbl&gt;
+1           5.47          1.97              14.0        805.</code></pre>
+</div>
+</div>
+<p>Самый распространенный вариант преобразования данных в таком случае — это <span class="math inline">\(z\)</span>-преобразование, то есть вычитание среднего и деление на стандартное отклонение для каждой колонки (см. <a href="210-desc_stats.html#sec-z_scores" class="quarto-xref"><span>Глава 12.5.3.1</span></a>). Это можно сделать как с помощью сочетания <code>across()</code> и <code>mutate()</code> — удобно, если вы хотите сохранить остальные колонки в датафрейме (см. <a href="120-tidyverse_advanced.html#sec-tidy_across" class="quarto-xref"><span>Глава 11.3</span></a>), либо же просто воспользоваться функцией <code>scale()</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>penguins_scaled <span class="ot">&lt;-</span> penguins <span class="sc">%&gt;%</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(bill_length_mm<span class="sc">:</span>body_mass_g) <span class="sc">%&gt;%</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Ну, все, мы готовы запусткать k-means! Давайте попробуем разделить все наши точки на три кластера, то есть <span class="math inline">\(k = 3\)</span>, в функции <code>kmeans()</code> этот параметр называется <code>centers =</code> и без него функция не будет работать:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>penguins_3means <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(penguins_scaled, <span class="at">centers =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Важное уведомление</span><em>Осторожно:</em> k-means — вероятностный алгоритм
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Поскольку в используемом алгоритме k-means изначальные точки определяются случайно, результаты могут различаться. Даже если разбиение на кластеры будет получаться одинаковым, то вот номера кластеров будут определены случайным образом. Поэтому для воспроизведения точных результатов нужно использвать функциию <code>set.seed()</code>, подробнее см. <a href="310-infer_stats.html#sec-distributions" class="quarto-xref"><span>Глава 17.2</span></a>.</p>
+</div>
+</div>
+<p>Давайте теперь разберемся с дополнительными параметрами. Во-первых, это максимальное количество итераций — <code>iter.max =</code>, по умолчанию стоит 10, но вполне можем поставить побольше, любой современный компьютер легко это выдержит. Более того, необязательно алгоритм будет задействовать все эти итерации, вполне вероятно он сойдется гораздо раньше.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>penguins_3means <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(penguins_scaled, <span class="at">centers =</span> <span class="dv">3</span>, <span class="at">iter.max =</span> <span class="dv">50</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Другой важный параметр — <code>nstart =</code>, который задает, сколько раз будет алгоритм запускаться. Дело в том, что нам может не повезти и алгоритм сойдется на неоптимальном решении. По умолчанию <code>nstart = 1</code>, но если мы поставим число больше, то алгоритм будет запущен несколько раз, из которых будет выбран наилучший вариант, т.&nbsp;е. тот, который ведет к наименьшим суммам квадратов точек до центра соответствующего кластера.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>penguins_3means <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(penguins_scaled,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>                          <span class="at">centers =</span> <span class="dv">3</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>                          <span class="at">iter.max =</span> <span class="dv">50</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>                          <span class="at">nstart =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Теперь давайте изучим результат функции <code>kmeans()</code>. Сначала просто напечатаем результат в консоль:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>penguins_3means</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>K-means clustering with 3 clusters of sizes 129, 85, 119
+
+Cluster means:
+  bill_length_mm bill_depth_mm flipper_length_mm body_mass_g
+1     -1.0452359     0.4858944        -0.8803701  -0.7616078
+2      0.6710153     0.8040534        -0.2889118  -0.3835267
+3      0.6537742    -1.1010497         1.1607163   1.0995561
+
+Clustering vector:
+  [1] 1 1 1 1 1 1 1 1 1 1 1 1 2 1 2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+ [38] 1 2 1 1 1 1 2 1 1 1 2 1 1 1 1 1 1 1 2 1 1 1 1 1 1 1 2 1 1 1 2 1 2 1 1 1 2
+ [75] 1 2 1 1 1 1 1 1 1 1 1 2 1 1 1 2 1 1 1 2 1 2 1 1 1 1 1 1 1 2 1 2 1 2 1 2 1
+[112] 1 1 1 1 1 1 1 1 1 1 1 1 2 1 2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 3 3
+[149] 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+[186] 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+[223] 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+[260] 3 3 3 3 3 3 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 1 2 1 2 2 2 2 2 2 2 1
+[297] 2 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 1 2 2 2 2 2 2 2 2 2 2 2 2 2
+
+Within cluster sum of squares by cluster:
+[1] 120.7030 109.4813 139.4684
+ (between_SS / total_SS =  72.2 %)
+
+Available components:
+
+[1] "cluster"      "centers"      "totss"        "withinss"     "tot.withinss"
+[6] "betweenss"    "size"         "iter"         "ifault"      </code></pre>
+</div>
+</div>
+<p>Тут мы видим все самое главное: координаты полученных центроидов. В данном случае они четырехмерные, потому что мы использовали четыре колонки; вектор кластеров для каждой точки; сумма квадратов расстояний точек до соответствующего центра кластера (для каждого кластера). Чем они меньше, тем лучше. <code>between_SS / total_SS</code> — это доля объясненного разброса, нечто похожее на <span class="math inline">\(R^2\)</span> для линейной регрессии.</p>
+<p>Давайте теперь расковыряем полученный объект.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(penguins_3means)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "kmeans"</code></pre>
+</div>
+</div>
+<p>Снова видим новый класс, но внутри объекты этого класса, как обычно, представляют собой просто именованный список с атрибутом <code>"class" = "kmeans"</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(penguins_3means)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>List of 9
+ $ cluster     : int [1:333] 1 1 1 1 1 1 1 1 1 1 ...
+ $ centers     : num [1:3, 1:4] -1.045 0.671 0.654 0.486 0.804 ...
+  ..- attr(*, "dimnames")=List of 2
+  .. ..$ : chr [1:3] "1" "2" "3"
+  .. ..$ : chr [1:4] "bill_length_mm" "bill_depth_mm" "flipper_length_mm" "body_mass_g"
+ $ totss       : num 1328
+ $ withinss    : num [1:3] 121 109 139
+ $ tot.withinss: num 370
+ $ betweenss   : num 958
+ $ size        : int [1:3] 129 85 119
+ $ iter        : int 2
+ $ ifault      : int 0
+ - attr(*, "class")= chr "kmeans"</code></pre>
+</div>
+</div>
+<p>Самое главное здесь — элемент <code>$cluster</code> с номером кластера для каждого пингвина:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>penguins_3means<span class="sc">$</span>cluster</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  [1] 1 1 1 1 1 1 1 1 1 1 1 1 2 1 2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+ [38] 1 2 1 1 1 1 2 1 1 1 2 1 1 1 1 1 1 1 2 1 1 1 1 1 1 1 2 1 1 1 2 1 2 1 1 1 2
+ [75] 1 2 1 1 1 1 1 1 1 1 1 2 1 1 1 2 1 1 1 2 1 2 1 1 1 1 1 1 1 2 1 2 1 2 1 2 1
+[112] 1 1 1 1 1 1 1 1 1 1 1 1 2 1 2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 3 3
+[149] 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+[186] 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+[223] 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+[260] 3 3 3 3 3 3 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 1 2 1 2 2 2 2 2 2 2 1
+[297] 2 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 1 2 2 2 2 2 2 2 2 2 2 2 2 2</code></pre>
+</div>
+</div>
+<p>Этот вектор удобно добавить к исходному датафрейму:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>penguins<span class="sc">$</span>cluster <span class="ot">&lt;-</span> penguins_3means<span class="sc">$</span>cluster</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Теперь можем посмотреть, похоже ли разбиение на кластеры, полученное с помощью k-means(), на разбиение пингвинов на три вида:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(penguins<span class="sc">$</span>species, penguins<span class="sc">$</span>cluster)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           
+              1   2   3
+  Adelie    124  22   0
+  Chinstrap   5  63   0
+  Gentoo      0   0 119</code></pre>
+</div>
+</div>
+<p>Как видим, пингвины вида Gentoo отчетливо выделяются в отдельный кластер, а вот два остальных вида разделяются по кластерам не так удачно.</p>
+</section>
+<section id="sec-dim_red" class="level2" data-number="24.2">
+<h2 data-number="24.2" class="anchored" data-anchor-id="sec-dim_red"><span class="header-section-number">24.2</span> Уменьшение размерности</h2>
+<p>Представьте многомерное пространство, где каждая колонка — это отдельная ось, а каждая строка задает координаты одной точки в этом пространстве. Мы получим многомерную диаграмму рассеяния.</p>
+<p>Многомерную диаграмму рассеяния, к сожалению, нельзя нарисовать, поэтому нарисуем несколько двухмерных диаграмм рассеяния для отображения всех попарных сочетаний колонок набора данных <code>penguins</code>.</p>
+<!--# Написать про датасет пингвины -->
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>penguins <span class="ot">&lt;-</span> palmerpenguins<span class="sc">::</span>penguins <span class="sc">%&gt;%</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>()</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>penguins <span class="sc">%&gt;%</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(bill_length_mm<span class="sc">:</span>body_mass_g) <span class="sc">%&gt;%</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot</span>(<span class="at">col =</span> penguins<span class="sc">$</span>species)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="370-multivariate_files/figure-html/unnamed-chunk-21-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Даже представить, как устроены многомерные данные, очень трудно, а ведь мы отобразили только четыре числовых колонки! Понять связи между отдельными переменными мы можем, если посмотрим на каждую диаграмму рассеяния по отдельности, но и то если их не слишком много. Но связи в многомерных данных могут быть гораздо более сложными, и на простых диаграммах рассеяния их иногда нельзя заметить. Это как смотреть на тени, поворачивая какой-нибудь предмет различными сторонами.</p>
 <p>Уменьшение размерности позволяет вытащить из данных самую мякотку, уместив исходные данные в небольшое количество переменных. Остальное из данных удаляется.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -517,145 +726,154 @@ window.Quarto = {
 <p>Данные сниженной размерности гораздо проще визуализировать. Например, снизив размерность данных до двух шкал, можно просто нарисовать диаграмму рассеяния. Анализируя связь полученных шкал с изначальными шкалами и взаимное расположение точек в новых шкалах, можно многое понять об исследуемых данных.</p>
 <p>Однако снижение размерности используется не только для эксплораторного анализа, но и для снижения количества признаков в машинном обучении, для удаления шума из данных, для более экономного хранения данных и многих других задач.</p>
 </section>
-<section id="sec-dim_red_pca" class="level2" data-number="24.2">
-<h2 data-number="24.2" class="anchored" data-anchor-id="sec-dim_red_pca"><span class="header-section-number">24.2</span> Анализ главных компонент (principal component analysis)</h2>
+<section id="sec-dim_red_pca" class="level2" data-number="24.3">
+<h2 data-number="24.3" class="anchored" data-anchor-id="sec-dim_red_pca"><span class="header-section-number">24.3</span> Анализ главных компонент (principal component analysis)</h2>
 <p><strong>Анализ главных компонент</strong> <em>(АГК; principal component analysis)</em> — это, пожалуй, самый известный метод уменьшения размерности. АГК просто поворачивает систему координат многомерного пространства, которое задано имеющимися числовыми колонками. Координатная система поворачивается таким образом, чтобы первые оси объясняли как можно больший разброс данных, а последние — как можно меньший. Тогда мы могли бы отбросить последние оси и не очень-то многое потерять в данных. Для двух осей это выглядит вот так:</p>
 <p><img src="images/370-multivariate_tsne.gif" class="img-fluid"></p>
 <p>Первая ось должна минимизировать красные расстояния. Вторая ось будет просто перпендикулярна первой оси.</p>
 <p>Итак, для начала нам нужно центрировать и нормировать данные — вычесть среднее и поделить на стандартное отклонение, т.&nbsp;е. посчитать <span class="math inline">\(z\)</span>-оценки (см. <a href="210-desc_stats.html#sec-z_scores" class="quarto-xref"><span>Глава 12.5.3.1</span></a>). Это нужно для того, чтобы сделать все шкалы равноценными. Это особенно важно делать, когда разные шкалы используют несопоставимые единицы измерения. Скажем, одна колонка — это масса человека в килограммах, а другая — рост в метрах. Если применять АГК к этим данным, то ничего хорошего не выйдет: вклад роста будет слишком маленьким. А вот если мы сделаем <span class="math inline">\(z\)</span>-преобразование, то приведем и массу, и рост к «общему знаменателю».</p>
 <p>В базовом R уже есть инструменты для АГК <code>princomp()</code> и <code>prcomp()</code>, считают они немного по-разному. Возьмем более рекомендуемый вариант, <code>prcomp()</code>. Эта функция умеет самостоятельно проводить <span class="math inline">\(z\)</span>-преобразования, для чего нужно поставить <code>center = TRUE</code> и <code>scale. = TRUE</code>.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>penguins_prcomp <span class="ot">&lt;-</span> penguins <span class="sc">%&gt;%</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(bill_length_mm<span class="sc">:</span>body_mass_g) <span class="sc">%&gt;%</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prcomp</span>(<span class="at">center =</span> <span class="cn">TRUE</span>, <span class="at">scale. =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>penguins_pca <span class="ot">&lt;-</span> penguins <span class="sc">%&gt;%</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(bill_length_mm<span class="sc">:</span>body_mass_g) <span class="sc">%&gt;%</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prcomp</span>(<span class="at">center =</span> <span class="cn">TRUE</span>, <span class="at">scale. =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<!-- Из скрипта 24_multi.R, текста пока нет. Факты (333 пингвина): объект класса prcomp --- список из 5 элементов: sdev (стандартные отклонения компонент: 1.657, 0.882, 0.607, 0.328), rotation (нагрузки, матрица 4 x 4), center и scale (средние и стандартные отклонения исходных колонок), x (координаты пингвинов в новых осях, матрица 333 x 4). Доли дисперсии: 0.686, 0.195, 0.092, 0.027. Нагрузки PC1: 0.454, -0.399, 0.577, 0.550; PC2: -0.600, -0.796, -0.006, -0.076. -->
 <p>Уже много раз встречавшаяся нам функция <code>summary()</code>, примененная к результату проведения АГК, выдаст информацию о полученных компонентах. Наибольший интерес представляют строчки <code>Proportion of Variance</code> (доля дисперсии, объясненная компонентой) и <code>Cumulative Proportion</code> (накопленная доля дисперсии для компоненты данной и всех предыдущих компонент).</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(penguins_prcomp)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(penguins_pca)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Importance of components:
                           PC1    PC2     PC3     PC4
-Standard deviation     1.6594 0.8789 0.60435 0.32938
-Proportion of Variance 0.6884 0.1931 0.09131 0.02712
-Cumulative Proportion  0.6884 0.8816 0.97288 1.00000</code></pre>
+Standard deviation     1.6569 0.8821 0.60716 0.32846
+Proportion of Variance 0.6863 0.1945 0.09216 0.02697
+Cumulative Proportion  0.6863 0.8809 0.97303 1.00000</code></pre>
 </div>
 </div>
 <p>Функция <code>plot()</code> позволяет визуализировать соотношение разных компонент.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(penguins_prcomp)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(penguins_pca)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="370-multivariate_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="370-multivariate_files/figure-html/unnamed-chunk-26-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
 <p>Как мы видим, первая компонента объясняет большую часть дисперсии, вторая и третья компоненты заметно меньше, последняя — совсем немного, скорее всего, эта компонента репрезентирует некоторый шум в данных.</p>
+<!-- Из скрипта 24_multi.R, текста пока нет. Факты: дисперсии исходных колонок (диагональ cov()) --- 29.9, 3.9, 196.4 и 648 372.5: масса в граммах на четыре порядка больше остальных. Без стандартизации первая компонента забирает 99.989% дисперсии и почти совпадает с массой (нагрузка 1.00). В скрипте penguins_pca$x печатается целиком (333 строки), здесь --- head(). -->
 <p>Теперь мы можем визуализировать первые две компоненты. Это можно сделать с помощью базовых инструментов R.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(penguins_prcomp<span class="sc">$</span>x[,<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], <span class="at">col=</span>penguins<span class="sc">$</span>species)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(penguins_pca<span class="sc">$</span>x[, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], <span class="at">col =</span> penguins<span class="sc">$</span>species)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="370-multivariate_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="370-multivariate_files/figure-html/unnamed-chunk-28-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
 <p>Однако пакет <code>{factoextra}</code> предоставляет гораздо более широкие возможности для визуализации.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"factoextra"</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"factoextra"</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Во-первых, как и с помощью базового <code>plot()</code>, можно нарисовать диаграмму рассеяния. Для этого воспользуемся функцией <code>fviz_pca_ind()</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(factoextra)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_ind</span>(penguins_prcomp)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(factoextra)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_ind</span>(penguins_pca)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="370-multivariate_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="370-multivariate_files/figure-html/unnamed-chunk-31-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
 <p>Параметром <code>axes =</code> можно выбрать нужные компоненты для отображения.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_ind</span>(penguins_prcomp,</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">axes =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>))</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_ind</span>(penguins_pca,</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">axes =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>))</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="370-multivariate_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="370-multivariate_files/figure-html/unnamed-chunk-32-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>Добавить расцветку можно с помощью параметра <code>habillage =</code>, в которой надо подставить нужный вектор из изначальных данных.</p>
+<p>Добавить расцветку можно с помощью параметра <code>habillage =</code>, в который надо подставить нужный вектор из изначальных данных.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_ind</span>(penguins_prcomp, </span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">habillage =</span> penguins<span class="sc">$</span>species)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_ind</span>(penguins_pca,</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">habillage =</span> penguins<span class="sc">$</span>species)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="370-multivariate_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="370-multivariate_files/figure-html/unnamed-chunk-33-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
 <p>Параметр <code>addEllipses = TRUE</code> позволяет обрисовать эллипсы вокруг точек, если те раскрашены по группам с помощью <code>habillage =</code>.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_ind</span>(penguins_prcomp, </span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">habillage =</span> penguins<span class="sc">$</span>species,</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">addEllipses =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_ind</span>(penguins_pca,</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">habillage =</span> penguins<span class="sc">$</span>species,</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">addEllipses =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="370-multivariate_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="370-multivariate_files/figure-html/unnamed-chunk-34-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
 <p>Чтобы рассмотреть отдельные точки, можно поставить <code>repel = TRUE</code>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_ind</span>(penguins_prcomp, </span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">habillage =</span> penguins<span class="sc">$</span>species,</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">addEllipses =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>             <span class="at">repel =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_ind</span>(penguins_pca,</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">habillage =</span> penguins<span class="sc">$</span>species,</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">addEllipses =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>             <span class="at">repel =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="370-multivariate_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="370-multivariate_files/figure-html/unnamed-chunk-35-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
 <p>В дополнение к диаграмме рассеяния можно нарисовать график переменных функцией <code>fviz_pca_var()</code>. По осям <span class="math inline">\(x\)</span> и <span class="math inline">\(y\)</span> будут отображены первая и вторая компоненты соответственно. Как и для функции <code>fviz_pca_ind()</code>, можно выбрать и другие компоненты с помощью параметра <code>axes =</code>.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_var</span>(penguins_prcomp)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_var</span>(penguins_pca)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="370-multivariate_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="370-multivariate_files/figure-html/unnamed-chunk-36-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
 <p>Вместо отдельных точек мы видим здесь стрелочки, которые представляют собой изначальные шкалы. Чем ближе эти стрелочки к осям <span class="math inline">\(x\)</span> и <span class="math inline">\(y\)</span>, тем больше коэффициент корреляции между исходной шкалой и выбранной компонентой.</p>
 <p>Если коэффициент корреляции отрицательный, то стрелочка исходной шкалы направлена в противоположную сторону от оси (влево или вниз).</p>
-<p>Наконец, есть так называемый <strong>биплот <em>(biplot),</em></strong> в котором объединены оба графика: и индивидуальные точки, и стрелочки с изначальными шкалами!</p>
+<p>Наконец, есть так называемый <strong>биплот</strong> <em>(biplot)</em>, в котором объединены оба графика: и индивидуальные точки, и стрелочки с изначальными шкалами!</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_biplot</span>(penguins_prcomp,</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">addEllipses =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">habillage =</span> penguins<span class="sc">$</span>species)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_pca_biplot</span>(penguins_pca,</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">habillage =</span> penguins<span class="sc">$</span>species,</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">addEllipses =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">repel =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>                <span class="at">label =</span> <span class="st">"var"</span>,</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>                <span class="at">palette =</span> <span class="st">"Dark2"</span>,</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>                <span class="at">alpha.ind =</span> .<span class="dv">7</span>,</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>                <span class="at">col.var =</span> <span class="st">"black"</span>,</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>                <span class="at">labelsize =</span> <span class="dv">4</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="370-multivariate_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="370-multivariate_files/figure-html/unnamed-chunk-38-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
+<!-- Задания из скрипта 24_multi.R (решение Ивана 03.12: задания будут на iris, «это потом»): «Делаем PCA для данных iris (и рисуем биплот)», «Делаем k-means для данных iris», «Делаем иерархическую кластеризацию для данных iris». Строка options(ggrepel.max.overlaps = 10) из скрипта не взята: 10 --- значение по умолчанию в {ggrepel} 0.9.8; предупреждений о неподписанных точках при repel = TRUE нет и без нее. -->
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -667,141 +885,141 @@ Cumulative Proportion  0.6884 0.8816 0.97288 1.00000</code></pre>
 </div>
 <div class="callout-body-container callout-body">
 <ol type="1">
-<li>Для начала мы посчитаем корреляционную матрицу (как вариант — ковариационную матрицу, если мы не хотим делать <span class="math inline">\(z\)</span>-преобразование переменных)</li>
+<li>Для начала мы посчитаем корреляционную матрицу (как вариант — ковариационную матрицу, если мы не хотим делать <span class="math inline">\(z\)</span>-преобразование переменных).</li>
 </ol>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>penguins_cor <span class="ot">&lt;-</span> penguins <span class="sc">%&gt;%</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(bill_length_mm<span class="sc">:</span>body_mass_g) <span class="sc">%&gt;%</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cor</span>()</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>penguins_cor</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>penguins_cor <span class="ot">&lt;-</span> penguins <span class="sc">%&gt;%</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(bill_length_mm<span class="sc">:</span>body_mass_g) <span class="sc">%&gt;%</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cor</span>()</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>penguins_cor</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                  bill_length_mm bill_depth_mm flipper_length_mm body_mass_g
-bill_length_mm         1.0000000    -0.2350529         0.6561813   0.5951098
-bill_depth_mm         -0.2350529     1.0000000        -0.5838512  -0.4719156
-flipper_length_mm      0.6561813    -0.5838512         1.0000000   0.8712018
-body_mass_g            0.5951098    -0.4719156         0.8712018   1.0000000</code></pre>
+bill_length_mm         1.0000000    -0.2286256         0.6530956   0.5894511
+bill_depth_mm         -0.2286256     1.0000000        -0.5777917  -0.4720157
+flipper_length_mm      0.6530956    -0.5777917         1.0000000   0.8729789
+body_mass_g            0.5894511    -0.4720157         0.8729789   1.0000000</code></pre>
 </div>
 </div>
 <ol start="2" type="1">
 <li>Находим <strong>собственные векторы</strong> <em>(eigenvectors)</em> и <strong>собственные значения</strong> <em>(eigenvalues)</em> матрицы корреляций или ковариаций.</li>
 </ol>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>eigens <span class="ot">&lt;-</span> <span class="fu">eigen</span>(penguins_cor)</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>eigens</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>eigens <span class="ot">&lt;-</span> <span class="fu">eigen</span>(penguins_cor)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>eigens</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>eigen() decomposition
 $values
-[1] 2.7537551 0.7725168 0.3652359 0.1084922
+[1] 2.7453557 0.7781172 0.3686425 0.1078846
 
 $vectors
-           [,1]         [,2]       [,3]       [,4]
-[1,]  0.4552503 -0.597031143  0.6443012  0.1455231
-[2,] -0.4003347 -0.797766572 -0.4184272 -0.1679860
-[3,]  0.5760133 -0.002282201 -0.2320840 -0.7837987
-[4,]  0.5483502 -0.084362920 -0.5966001  0.5798821</code></pre>
+           [,1]        [,2]       [,3]       [,4]
+[1,]  0.4537532 -0.60019490  0.6424951  0.1451695
+[2,] -0.3990472 -0.79616951 -0.4258004 -0.1599044
+[3,]  0.5768250 -0.00578817 -0.2360952 -0.7819837
+[4,]  0.5496747 -0.07646366 -0.5917374  0.5846861</code></pre>
 </div>
 </div>
-<p>Собственные векторы — это такие векторы матрицы, умножив которые на данную матрицу, можно получить вектор с тем же направлением, но другой длины.</p>
+<p>Собственные векторы — это такие векторы матрицы, умножив которые на данную матрицу можно получить вектор с тем же направлением, но другой длины.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>eigens<span class="sc">$</span>vectors</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>eigens<span class="sc">$</span>vectors</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>           [,1]         [,2]       [,3]       [,4]
-[1,]  0.4552503 -0.597031143  0.6443012  0.1455231
-[2,] -0.4003347 -0.797766572 -0.4184272 -0.1679860
-[3,]  0.5760133 -0.002282201 -0.2320840 -0.7837987
-[4,]  0.5483502 -0.084362920 -0.5966001  0.5798821</code></pre>
+<pre><code>           [,1]        [,2]       [,3]       [,4]
+[1,]  0.4537532 -0.60019490  0.6424951  0.1451695
+[2,] -0.3990472 -0.79616951 -0.4258004 -0.1599044
+[3,]  0.5768250 -0.00578817 -0.2360952 -0.7819837
+[4,]  0.5496747 -0.07646366 -0.5917374  0.5846861</code></pre>
 </div>
 </div>
 <p>А вот множитель длины нового вектора — это собственное значение.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>eigens<span class="sc">$</span>values</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>eigens<span class="sc">$</span>values</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 2.7537551 0.7725168 0.3652359 0.1084922</code></pre>
+<pre><code>[1] 2.7453557 0.7781172 0.3686425 0.1078846</code></pre>
 </div>
 </div>
 <p>В контексте АГК собственные векторы — это новые оси (т.&nbsp;е. те самые новые компоненты), а собственные значения — это размер объясняемой дисперсии с помощью новых осей. Чтобы перейти от дисперсии к стандартному отклонению, нам нужно взять корень из собственных значений:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(eigens<span class="sc">$</span>values)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(eigens<span class="sc">$</span>values)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 1.6594442 0.8789293 0.6043475 0.3293816</code></pre>
+<pre><code>[1] 1.6569115 0.8821095 0.6071594 0.3284579</code></pre>
 </div>
 </div>
 <p>Собственные векторы, ранжированные по их собственным значениям от большего к меньшему, — это и есть главные компоненты в искомом порядке.</p>
 <p>Именно таким образом считается АГК в функции <code>princomp()</code>.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>penguins_princomp <span class="ot">&lt;-</span> penguins <span class="sc">%&gt;%</span></span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(bill_length_mm<span class="sc">:</span>body_mass_g) <span class="sc">%&gt;%</span></span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">princomp</span>(<span class="at">cor =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>penguins_princomp<span class="sc">$</span>loadings</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>penguins_princomp <span class="ot">&lt;-</span> penguins <span class="sc">%&gt;%</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(bill_length_mm<span class="sc">:</span>body_mass_g) <span class="sc">%&gt;%</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">princomp</span>(<span class="at">cor =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>penguins_princomp<span class="sc">$</span>loadings</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
 Loadings:
                   Comp.1 Comp.2 Comp.3 Comp.4
-bill_length_mm     0.455  0.597  0.644  0.146
-bill_depth_mm     -0.400  0.798 -0.418 -0.168
-flipper_length_mm  0.576        -0.232 -0.784
-body_mass_g        0.548        -0.597  0.580
+bill_length_mm     0.454  0.600  0.642  0.145
+bill_depth_mm     -0.399  0.796 -0.426 -0.160
+flipper_length_mm  0.577        -0.236 -0.782
+body_mass_g        0.550        -0.592  0.585
 
                Comp.1 Comp.2 Comp.3 Comp.4
 SS loadings      1.00   1.00   1.00   1.00
 Proportion Var   0.25   0.25   0.25   0.25
 Cumulative Var   0.25   0.50   0.75   1.00</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>penguins_princomp<span class="sc">$</span>sdev</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>penguins_princomp<span class="sc">$</span>sdev</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   Comp.1    Comp.2    Comp.3    Comp.4 
-1.6594442 0.8789293 0.6043475 0.3293816 </code></pre>
+1.6569115 0.8821095 0.6071594 0.3284579 </code></pre>
 </div>
 </div>
-<!-- Решение Ивана 02.12: про знаки компонент пишет Иван. Факты (проверено в R 4.6.0): у princomp() все четыре нагрузки Comp.2 имеют знак, противоположный eigens$vectors[, 2] (0.600, 0.796, 0.006, 0.076 против -0.600, -0.796, -0.006, -0.076); остальные три столбца совпадают. Ниже, в п. 3, у prcomp() перевернут третий столбец: penguins_prcomp$x[, 3] = -(ручной поворот)[, 3], остальные совпадают. Причина: знак собственного вектора произволен (если v --- собственный вектор, то и -v тоже); eigen(), princomp() и prcomp() выбирают его по-разному. -->
+<!-- Решение Ивана 02.12: про знаки компонент пишет Иван. Факты (проверено в R 4.6.0 на 333 строках): у princomp() все четыре нагрузки Comp.2 имеют знак, противоположный eigens$vectors[, 2] (0.600, 0.796, 0.006, 0.076 против -0.600, -0.796, -0.006, -0.076; две последние в печати `$loadings` не видны: значения меньше 0.1 по модулю она не показывает); остальные три столбца совпадают. Ниже, в п. 3, у prcomp() перевернут третий столбец: penguins_pca$x[, 3] = -(ручной поворот)[, 3], остальные совпадают. Причина: знак собственного вектора произволен (если v --- собственный вектор, то и -v тоже); eigen(), princomp() и prcomp() выбирают его по-разному. -->
 <p>Функция <code>prcomp()</code> идет другим путем: она использует <strong>сингулярное разложение матрицы</strong> <em>(singular value decomposition, SVD)</em> центрированных данных. Обычно это численно устойчивее, поэтому на практике чаще рекомендуют именно <code>prcomp()</code>.</p>
 <ol start="3" type="1">
 <li>Последний этап — поворот исходных данных в новом пространстве с помощью матричного перемножения изначальных данных (<span class="math inline">\(z\)</span>-трансформированных или нет).</li>
 </ol>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>penguins_original_scales <span class="ot">&lt;-</span> penguins <span class="sc">%&gt;%</span></span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(bill_length_mm<span class="sc">:</span>body_mass_g) <span class="sc">%&gt;%</span></span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.matrix</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale</span>()</span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(penguins_original_scales <span class="sc">%*%</span> eigens<span class="sc">$</span>vectors)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>penguins_original_scales <span class="ot">&lt;-</span> penguins <span class="sc">%&gt;%</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(bill_length_mm<span class="sc">:</span>body_mass_g) <span class="sc">%&gt;%</span></span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.matrix</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale</span>()</span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(penguins_original_scales <span class="sc">%*%</span> eigens<span class="sc">$</span>vectors)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>          [,1]        [,2]       [,3]       [,4]
-[1,] -1.840748 -0.04763243 -0.2324536  0.5231365
-[2,] -1.304850  0.42772154 -0.0295191  0.4018377
-[3,] -1.367178  0.15425039  0.1983816 -0.5272343
-[4,] -1.876078  0.00204541 -0.6176912 -0.4776785
-[5,] -1.908951 -0.82799642 -0.6855795 -0.2071241
-[6,] -1.760446  0.35096537  0.0276311  0.5039784</code></pre>
+<pre><code>          [,1]        [,2]        [,3]       [,4]
+[1,] -1.850808 -0.03202119 -0.23454869  0.5276026
+[2,] -1.314276  0.44286031 -0.02742880  0.4011230
+[3,] -1.374537  0.16098821  0.18940423 -0.5278675
+[4,] -1.882455  0.01233268 -0.62792772 -0.4721826
+[5,] -1.917096 -0.81636958 -0.69999797 -0.1961213
+[6,] -1.770356  0.36567266  0.02841769  0.5046092</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>penguins_prcomp <span class="ot">&lt;-</span> penguins <span class="sc">%&gt;%</span></span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(bill_length_mm<span class="sc">:</span>body_mass_g) <span class="sc">%&gt;%</span></span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prcomp</span>(<span class="at">center =</span> <span class="cn">TRUE</span>, <span class="at">scale. =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(penguins_prcomp<span class="sc">$</span>x)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>penguins_pca <span class="ot">&lt;-</span> penguins <span class="sc">%&gt;%</span></span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(bill_length_mm<span class="sc">:</span>body_mass_g) <span class="sc">%&gt;%</span></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prcomp</span>(<span class="at">center =</span> <span class="cn">TRUE</span>, <span class="at">scale. =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(penguins_pca<span class="sc">$</span>x)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>           PC1         PC2        PC3        PC4
-[1,] -1.840748 -0.04763243  0.2324536  0.5231365
-[2,] -1.304850  0.42772154  0.0295191  0.4018377
-[3,] -1.367178  0.15425039 -0.1983816 -0.5272343
-[4,] -1.876078  0.00204541  0.6176912 -0.4776785
-[5,] -1.908951 -0.82799642  0.6855795 -0.2071241
-[6,] -1.760446  0.35096537 -0.0276311  0.5039784</code></pre>
+<pre><code>           PC1         PC2         PC3        PC4
+[1,] -1.850808 -0.03202119  0.23454869  0.5276026
+[2,] -1.314276  0.44286031  0.02742880  0.4011230
+[3,] -1.374537  0.16098821 -0.18940423 -0.5278675
+[4,] -1.882455  0.01233268  0.62792772 -0.4721826
+[5,] -1.917096 -0.81636958  0.69999797 -0.1961213
+[6,] -1.770356  0.36567266 -0.02841769  0.5046092</code></pre>
 </div>
 </div>
 </div>
 </div>
 </section>
-<section id="t-sne" class="level2" data-number="24.3">
-<h2 data-number="24.3" class="anchored" data-anchor-id="t-sne"><span class="header-section-number">24.3</span> t-SNE</h2>
+<section id="t-sne" class="level2" data-number="24.4">
+<h2 data-number="24.4" class="anchored" data-anchor-id="t-sne"><span class="header-section-number">24.4</span> t-SNE</h2>
 <p><strong>t-Distributed Stochastic Neighbor Embedding</strong> <em>(t-SNE)</em> — это еще один метод снижения размерности, который используется в основном для визуализации многомерных данных со сложными нелинейными связями между переменными в пространстве меньшей размерности (двумерном или трехмерном).</p>
 <p>Идея t-SNE состоит в том, чтобы расположить точки данных на такой картинке таким образом, чтобы близкие объекты оказались близко друг к другу, а далекие объекты — далеко друг от друга. Для этого используется математический подход, основанный на вероятностях и расстояниях между объектами.</p>
 <p>Для примера возьмем знаменитый набор данных MNIST («Modified National Institute of Standards and Technology»). MNIST — это своего рода <code>iris</code> или <code>penguins</code> в мире глубокого обучения: самый базовый учебный набор данных, на котором учатся писать искусственные нейросети. Этот набор данных очень большой, поэтому мы будем работать с его уменьшенной версией:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>mnist_small <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://raw.githubusercontent.com/Pozdniakov/tidy_stats/master/data/mnist_small.csv"</span>)</span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>mnist_small <span class="sc">%&gt;%</span></span>
-<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="dv">1</span>,<span class="dv">400</span><span class="sc">:</span><span class="dv">410</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>mnist_small <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://raw.githubusercontent.com/Pozdniakov/tidy_stats/master/data/mnist_small.csv"</span>)</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>mnist_small <span class="sc">%&gt;%</span></span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="dv">1</span>, <span class="dv">400</span><span class="sc">:</span><span class="dv">410</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 12
   label `15x7` `15x8` `15x9` `15x10` `15x11` `15x12` `15x13` `15x14` `15x15`
@@ -820,73 +1038,69 @@ Cumulative Var   0.25   0.50   0.75   1.00</code></pre>
 <p>Особенность этого набора данных в том, что стандартными линейными методами снижения размерности, такими как АГК, здесь не обойтись: нужно «поймать» сложные взаимоотношения между различными пикселями, которые создают различные палки, кружочки и закорючки.</p>
 <p>Давайте посмотрим, как справится в этой ситуации АГК:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>mnist_pca <span class="ot">&lt;-</span> mnist_small <span class="sc">%&gt;%</span></span>
-<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">!</span>label) <span class="sc">%&gt;%</span> <span class="co">#удалим колонку с цифрой</span></span>
-<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="fu">where</span>(<span class="cf">function</span>(x) <span class="sc">!</span><span class="fu">all</span>(x <span class="sc">==</span> <span class="dv">0</span>))) <span class="sc">%&gt;%</span> <span class="co">#и пустые колонки удалим</span></span>
-<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prcomp</span>(<span class="at">center =</span> <span class="cn">TRUE</span>, <span class="at">scale. =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>pca_df <span class="ot">&lt;-</span> mnist_pca<span class="sc">$</span>x[, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">%&gt;%</span></span>
-<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(mnist_small<span class="sc">$</span>label) <span class="sc">%&gt;%</span></span>
-<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">prop =</span> .<span class="dv">2</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>New names:
-• `` -&gt; `...3`</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(pca_df) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"label"</span>)</span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>pca_df <span class="sc">%&gt;%</span></span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">x =</span> x, </span>
-<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>                <span class="at">y =</span> y, </span>
-<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>                <span class="at">label =</span> label, </span>
-<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>                <span class="at">colour =</span> <span class="fu">as.factor</span>(label))) <span class="sc">+</span></span>
-<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">colour =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
-<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>mnist_pca <span class="ot">&lt;-</span> mnist_small <span class="sc">%&gt;%</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">!</span>label) <span class="sc">%&gt;%</span> <span class="co"># удалим колонку с цифрой</span></span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prcomp</span>()</span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a>pca_df <span class="ot">&lt;-</span> mnist_pca<span class="sc">$</span>x[, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">%&gt;%</span></span>
+<span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb54-8"><a href="#cb54-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(<span class="at">label =</span> mnist_small<span class="sc">$</span>label) <span class="sc">%&gt;%</span></span>
+<span id="cb54-9"><a href="#cb54-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">prop =</span> .<span class="dv">2</span>)</span>
+<span id="cb54-10"><a href="#cb54-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-11"><a href="#cb54-11" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pca_df) <span class="sc">+</span></span>
+<span id="cb54-12"><a href="#cb54-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">x =</span> PC1,</span>
+<span id="cb54-13"><a href="#cb54-13" aria-hidden="true" tabindex="-1"></a>                <span class="at">y =</span> PC2,</span>
+<span id="cb54-14"><a href="#cb54-14" aria-hidden="true" tabindex="-1"></a>                <span class="at">label =</span> label,</span>
+<span id="cb54-15"><a href="#cb54-15" aria-hidden="true" tabindex="-1"></a>                <span class="at">colour =</span> <span class="fu">as.factor</span>(label)),</span>
+<span id="cb54-16"><a href="#cb54-16" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="dv">5</span>) <span class="sc">+</span></span>
+<span id="cb54-17"><a href="#cb54-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">colour =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb54-18"><a href="#cb54-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"PCA for MNIST"</span>) <span class="sc">+</span></span>
+<span id="cb54-19"><a href="#cb54-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="370-multivariate_files/figure-html/unnamed-chunk-23-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="370-multivariate_files/figure-html/unnamed-chunk-47-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
 <p>Какое-то разделение произошло, но большая часть цифр находится в общей куче.</p>
+<!-- Из скрипта 24_multi.R, текста пока нет (в скрипте второй и третий блоки закомментированы). Факты (mnist_small: 6000 строк, 784 колонки с пикселями, значения 0--255): АГК без стандартизации, как в коде выше, --- первые две компоненты держат 16.8% дисперсии (9.5% и 7.3%), 90% набирают 86 компонент. summary(mnist_pca) печатает все 784 компоненты, это 521 строка; options(scipen = 999) отключает экспоненциальную запись чисел. Со стандартизацией без удаления колонок prcomp() падает: «cannot rescale a constant/zero column to unit variance» --- 124 колонки состоят из одних нулей (пиксели по краям картинки). После их удаления остается 660 колонок, первые две компоненты держат 10.4%. Результат prcomp() стоит сохранять в объект: его печать выводит матрицу нагрузок 660 x 660. Доля цифр, у которых ближайший сосед на карте --- та же цифра: 0.38 без стандартизации, 0.27 со стандартизацией. -->
 <p>Теперь попробуем посмотреть, что сделает с теми же данными t-SNE. Для этого воспользуемся пакетом <code>{Rtsne}</code>.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"Rtsne"</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"Rtsne"</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>t-SNE работает итеративно, перемещая точки на картинке, чтобы улучшить соответствие между исходными данными и их представлением на картинке. t-SNE — довольно ресурсоемкий алгоритм (особенно по сравнению с АГК), поэтому в функции <code>Rtsne()</code> есть множество настроек для контроля скорости ее работы. Например, можно выбрать максимальное количество итераций с помощью параметра <code>max_iter =</code>. Но самый главный параметр — <code>dims =</code>, в котором нужно задать количество измерений, которое мы хотим получить. По умолчанию <code>dims = 2</code>, но можно поставить, например, <code>dims = 3</code>, чтобы получить точки в трехмерном пространстве.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Rtsne)</span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>tsne <span class="ot">&lt;-</span> mnist_small <span class="sc">%&gt;%</span></span>
-<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">!</span>label) <span class="sc">%&gt;%</span></span>
-<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Rtsne</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Rtsne)</span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>mnist_tsne <span class="ot">&lt;-</span> mnist_small <span class="sc">%&gt;%</span></span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">!</span>label) <span class="sc">%&gt;%</span></span>
+<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Rtsne</span>(<span class="at">perplexity =</span> <span class="dv">40</span>,</span>
+<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">max_iter =</span> <span class="dv">5000</span>)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Теперь соединим результаты с исходными цифрами и визуализируем результаты:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>tsne_df <span class="ot">&lt;-</span> <span class="fu">bind_cols</span>(tsne<span class="sc">$</span>Y, mnist_small<span class="sc">$</span>label)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>New names:
-• `` -&gt; `...1`
-• `` -&gt; `...2`
-• `` -&gt; `...3`</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(tsne_df) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"x"</span>, <span class="st">"y"</span>, <span class="st">"label"</span>)</span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>tsne_df <span class="sc">%&gt;%</span></span>
-<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">prop =</span> .<span class="dv">2</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">x =</span> x, </span>
-<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>                <span class="at">y =</span> y, </span>
-<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>                <span class="at">label =</span> label, </span>
-<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a>                <span class="at">colour =</span> <span class="fu">as.factor</span>(label))) <span class="sc">+</span></span>
-<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">colour =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
-<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>tsne_df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x =</span> mnist_tsne<span class="sc">$</span>Y[, <span class="dv">1</span>],</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>                  <span class="at">y =</span> mnist_tsne<span class="sc">$</span>Y[, <span class="dv">2</span>],</span>
+<span id="cb57-4"><a href="#cb57-4" aria-hidden="true" tabindex="-1"></a>                  <span class="at">label =</span> mnist_small<span class="sc">$</span>label) <span class="sc">%&gt;%</span></span>
+<span id="cb57-5"><a href="#cb57-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">prop =</span> .<span class="dv">2</span>)</span>
+<span id="cb57-6"><a href="#cb57-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb57-7"><a href="#cb57-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(tsne_df) <span class="sc">+</span></span>
+<span id="cb57-8"><a href="#cb57-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">x =</span> x,</span>
+<span id="cb57-9"><a href="#cb57-9" aria-hidden="true" tabindex="-1"></a>                <span class="at">y =</span> y,</span>
+<span id="cb57-10"><a href="#cb57-10" aria-hidden="true" tabindex="-1"></a>                <span class="at">label =</span> label,</span>
+<span id="cb57-11"><a href="#cb57-11" aria-hidden="true" tabindex="-1"></a>                <span class="at">colour =</span> <span class="fu">as.factor</span>(label)),</span>
+<span id="cb57-12"><a href="#cb57-12" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="dv">5</span>) <span class="sc">+</span></span>
+<span id="cb57-13"><a href="#cb57-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">colour =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb57-14"><a href="#cb57-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"t-SNE for MNIST"</span>) <span class="sc">+</span></span>
+<span id="cb57-15"><a href="#cb57-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="370-multivariate_files/figure-html/unnamed-chunk-26-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="370-multivariate_files/figure-html/unnamed-chunk-51-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -894,35 +1108,13 @@ Cumulative Var   0.25   0.50   0.75   1.00</code></pre>
 <p>Как видите, t-SNE гораздо лучше справился с разделением цифр на группы: схожие цифры находятся рядом, непохожие — далеко. На получившемся графике заметно, что цифры 4 и 9 плохо разделились, но это довольно закономерно: эти цифры похожи по написанию.</p>
 <p>Важно отметить, что t-SNE старается сохранить прежде всего локальное соседство: близкие точки на карте, скорее всего, действительно похожи. А вот расстояния между далекими кластерами, их размеры и взаимное расположение не стоит интерпретировать как реальные расстояния в исходных данных. t-SNE — это не метод точного измерения расстояний, а способ визуального представления структуры данных.</p>
 <!-- Решения Ивана 03.12: показать разные perplexity и объяснить значение по умолчанию; сослаться на статью Distill; упомянуть работу о структуре там, где ее нет; сказать, откуда идея эмбеддингов, и про Хинтона; кратко добавить UMAP; текст --- Иван.
-perplexity на mnist_small (6000 цифр, set.seed(42), Rtsne 0.17). Доля цифр, у которых ближайший сосед на карте --- та же цифра: 0.943 (perplexity 5), 0.946 (30, значение по умолчанию), 0.928 (100), 0.866 (300, как на занятии). Время: 14, 17, 25 и 49 секунд. Для сравнения, первые две главные компоненты: 0.27 со стандартизацией (как в главе), 0.38 без нее. При 300 цифры 4, 7 и 9 сливаются в одно облако. Ограничение Rtsne: 3 * perplexity < nrow - 1. Значения функции потерь (KL) при разных perplexity между собой не сравнимы.
+perplexity на mnist_small (6000 цифр, set.seed(42), Rtsne 0.17). Доля цифр, у которых ближайший сосед на карте --- та же цифра: 0.943 (perplexity 5), 0.946 (30, значение по умолчанию), 0.928 (100), 0.866 (300, как на занятии). Время: 14, 17, 25 и 49 секунд. Для сравнения, первые две главные компоненты: 0.38 без стандартизации (как в главе), 0.27 со стандартизацией. При 300 цифры 4, 7 и 9 сливаются в одно облако. Ограничение Rtsne: 3 * perplexity < nrow - 1. Значения функции потерь (KL) при разных perplexity между собой не сравнимы.
+Скрипт занятия 24_multi.R (05.12), как в коде выше: Rtsne(perplexity = 40, max_iter = 5000) --- 55 секунд, доля «своих» ближайших соседей 0.947 (при perplexity 40 и 1000 итераций --- 0.945 за 20 секунд; при значениях по умолчанию --- 0.946 за 18 секунд). Чаще всего ближайшим соседом оказывается другая цифра в парах 4 и 9 (44 цифры из 6000) и 3 и 8 (28). В скрипте set.seed(42) стоит только перед slice_sample(), перед Rtsne() и umap() его нет; в главе зерно оставлено и перед Rtsne(): с ним карта повторяется точно (проверено), без него при каждом рендере получается другая. В скрипте таблица для графика собирается через as_tibble() %>% rename(x = V1, y = V2); as_tibble() на матрице без имен колонок (Rtsne()$Y, результаты umap() и cmdscale()) опирается на устаревшее поведение {tibble} и дает предупреждение («The `x` argument of `as_tibble.matrix()` must have unique column names if `.name_repair` is omitted as of tibble 2.0.0»), поэтому в главе стоит tibble(x = ..., y = ...).
 Шум: 500 точек из 50-мерного нормального распределения. При perplexity = 2 на карте видны сгустки по 2--4 точки, при 30 --- ровное облако.
 Источники (открыты и сверены 03.12): Wattenberg, Viégas, Johnson (2016). How to Use t-SNE Effectively. Distill. https://distill.pub/2016/misread-tsne/ (doi:10.23915/distill.00002) --- шесть уроков: гиперпараметры важны; размеры кластеров ничего не значат; расстояния между кластерами могут ничего не значить; случайный шум не всегда выглядит случайным; иногда видны формы; для топологии нужно несколько карт.
 Структура там, где ее нет: Lötsch, Ultsch (2019), Int. J. Mol. Sci. 21(1):79, doi:10.3390/ijms21010079 --- t-SNE нарисовал кластеры в однородных данных без подгрупп; Bergam, Snoeck, Verma (2025), t-SNE Exaggerates Clusters, Provably, arXiv:2510.07746 (ICLR 2026) --- доказано, что по карте t-SNE нельзя судить о выраженности кластеров во входных данных; Chari, Pachter (2023), The specious art of single-cell genomics, PLOS Comput. Biol., doi:10.1371/journal.pcbi.1011288 --- искажения при сжатии до двух измерений.
 История: SNE --- Hinton, Roweis (2002, NIPS); t-SNE --- van der Maaten, Hinton (2008), JMLR 9: 2579--2605: в исходном пространстве нормальное распределение, на карте --- распределение Стьюдента с тяжелыми хвостами (против «скученности» точек). Джеффри Хинтон --- Нобелевская премия по физике 2024 года (вместе с Джоном Хопфилдом). Про эмбеддинги (по обзорам, первичные тексты не открывал): распределенные представления --- Hinton (1986); нейросетевая языковая модель --- Bengio и др. (2003); word2vec --- Mikolov и др. (2013).
-UMAP: McInnes, Healy, Melville (2018), arXiv:1802.03426; в R --- пакет {uwot}, функция umap(). Пакет на этом компьютере не установлен, код ниже не запускался. -->
-</section>
-<section id="кластерный-анализ" class="level2" data-number="24.4">
-<h2 data-number="24.4" class="anchored" data-anchor-id="кластерный-анализ"><span class="header-section-number">24.4</span> Кластерный анализ</h2>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Уведомление</span>В разработке
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Этот раздел находится в разработке и будет добавлен в следующих версиях учебника.</p>
-</div>
-</div>
-<!-- Решение Ивана 03.12: кластеризацию пишем по скрипту занятия (22_kmeans_hclust_pca.R); k-means и выбор числа кластеров --- на пингвинах, иерархическая кластеризация --- на mtcars; текст --- Иван. Факты проверены в R 4.6.0, {factoextra} 2.0.0, set.seed(42).
-k-means, пингвины (4 измерения, scale(), k = 3, nstart = 10): Gentoo отделены целиком (123); Adelie 127 + 24; Chinstrap 5 + 63 --- не в «своем» кластере 29 птиц из 342. Без nstart одиночный запуск может застрять в худшем решении (на iris --- 36 запусков из 200).
-fviz_cluster() по умолчанию рисует кластеры в осях Dim1 (68.8%) и Dim2 (19.3%) --- это первые две главные компоненты, те же доли дисперсии, что у prcomp() ниже.
-Число кластеров: сумма квадратов внутри кластеров для k = 1...5: 1364, 564, 378, 300, 232; средний силуэт максимален при k = 2 (0.53 против 0.45 при k = 3), и эти два кластера --- ровно Gentoo (123) и все остальные (219); gap-статистика (B = 50) растет до k = 5. Методы не сходятся на трех видах.
-Иерархическая кластеризация, mtcars: dist() --- евклидово расстояние, hclust() по умолчанию --- метод полной связи (complete); 32 машины; первое слияние на высоте 0.30, последнее --- 8.48. При разрезании на 2 кластера (17 и 15 машин) все 14 восьмицилиндровых попадают в один, все 11 четырехцилиндровых --- в другой, шестицилиндровые делятся 3 + 4. t() перед dist() кластеризует переменные вместо машин.
-pheatmap() кластеризует и строки, и столбцы (по умолчанию евклидово расстояние и полная связь); без scale() цвета определяются колонками disp и hp с большими единицами.
-Для сравнения, пингвины: hclust (полная связь), 3 кластера --- Adelie 151 + 14 Chinstrap, Gentoo 123, Chinstrap 54. -->
+UMAP: McInnes, Healy, Melville (2018), arXiv:1802.03426; в R --- пакет {uwot} (0.2.5; его же используют {Seurat} и tidymodels), функция umap(). Проверено 03.12 на mnist_small: значения по умолчанию n_neighbors = 15, min_dist = 0.01, metric = "euclidean"; результат --- матрица 6000 x 2 без имен колонок; около 6 секунд (t-SNE --- 17); доля цифр со «своим» ближайшим соседом 0.90 (у t-SNE 0.946); при n_neighbors = 50 --- 0.86, при min_dist = 0.5 --- 0.87. Метод случайный: с set.seed() карта повторяется точно, без него --- другая. В скрипте 24_multi.R колонка label перед umap() убрана. Из скрипта не взят verbose = TRUE (ход вычислений печатается сообщениями, на 500 строках --- 13 строк) и добавлен set.seed(42) перед umap(). Пакет {uwot} собран под R 4.6.1, при загрузке в R 4.6.0 он дает предупреждение --- в чанке стоит #| warning: false. -->
 </section>
 <section id="многомерное-шкалирование" class="level2" data-number="24.5">
 <h2 data-number="24.5" class="anchored" data-anchor-id="многомерное-шкалирование"><span class="header-section-number">24.5</span> Многомерное шкалирование</h2>
@@ -939,7 +1131,7 @@ pheatmap() кластеризует и строки, и столбцы (по у�
 <p>Этот раздел находится в разработке и будет добавлен в следующих версиях учебника.</p>
 </div>
 </div>
-<!-- Решение Ивана 03.12: раздел про многомерное шкалирование добавляем; текст --- Иван. Факты: cmdscale() --- классическое (метрическое) шкалирование по матрице расстояний. eurodist --- встроенные дорожные расстояния (км) между 21 европейским городом, объект класса dist; на карте из cmdscale() север оказывается внизу (Афины вверху, Стокгольм внизу): знак осей произволен, как у главных компонент. На евклидовых расстояниях шкалирование совпадает с АГК: cmdscale(dist(penguins_scaled)) дает те же координаты, что penguins_prcomp$x[, 1:2], с точностью до знака (расхождение 2e-14). У автора есть свой пример: репозиторий city-similarity-map (карта 124 городов по сходству word2vec, МШ). -->
+<!-- Решение Ивана 03.12: раздел про многомерное шкалирование добавляем; текст --- Иван. Факты: cmdscale() --- классическое (метрическое) шкалирование по матрице расстояний. eurodist --- встроенные дорожные расстояния (км) между 21 европейским городом, объект класса dist; на карте из cmdscale() север оказывается внизу (Афины вверху, Стокгольм внизу): знак осей произволен, как у главных компонент. В скрипте 24_multi.R (05.12) шкалирование показано на пингвинах, это первый блок кода ниже (вместо as_tibble() %>% rename(MDS1 = V1, MDS2 = V2) стоит tibble(): у результата cmdscale() нет имен колонок). На евклидовых расстояниях шкалирование совпадает с АГК: координаты из cmdscale() те же, что penguins_pca$x[, 1:2], с точностью до знака (на 333 строках расхождение 2e-14). Второй блок, eurodist, в скрипте отсутствует: это готовая матрица расстояний, на которой шкалирование дает то, чего не дает АГК. У автора есть свой пример: репозиторий city-similarity-map (карта 124 городов по сходству word2vec, МШ). -->
 </section>
 <section id="сетевой-анализ" class="level2" data-number="24.6">
 <h2 data-number="24.6" class="anchored" data-anchor-id="сетевой-анализ"><span class="header-section-number">24.6</span> Сетевой анализ</h2>
@@ -960,6 +1152,7 @@ pheatmap() кластеризует и строки, и столбцы (по у�
 </section>
 <section id="другие-методы-многомерного-анализа-данных" class="level2" data-number="24.7">
 <h2 data-number="24.7" class="anchored" data-anchor-id="другие-методы-многомерного-анализа-данных"><span class="header-section-number">24.7</span> Другие методы многомерного анализа данных</h2>
+<!-- Решение Ивана 03.12: здесь будет краткий обзор --- какие еще есть методы и что они делают; если метод разбирается подробно, он выносится в отдельную подглаву. Кандидаты (обсуждались 03.12, «по мере работы»): анализ соответствий (аналог АГК для категориальных переменных; {FactoMineR}); линейный дискриминантный анализ (снижение размерности при заранее известных группах; MASS::lda(); ирисы Фишера 1936 года, см. главу про базовую графику); факторный анализ ({psych}, {lavaan}) --- возможная отдельная глава про опросники; кластеризация по плотности и на смесях ({dbscan}, {mclust}); автоэнкодеры. Текст --- Иван. -->
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">

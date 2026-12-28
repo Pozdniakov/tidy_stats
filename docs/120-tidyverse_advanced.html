@@ -681,7 +681,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 3 Keith &lt;NA&gt;    guitar</code></pre>
 </div>
 </div>
-<p><code>right_join()</code> отбрасывает строчки в <code>x</code>, которых не было в <code>y</code>, но сохраняет соответствующие строчки <code>y</code> - <code>left_join()</code> наоборот.</p>
+<p><code>right_join()</code> отбрасывает строчки в <code>x</code>, которых не было в <code>y</code>, но сохраняет соответствующие строчки <code>y</code> — <code>left_join()</code> наоборот.</p>
 <ul>
 <li><code>full_join()</code>:</li>
 </ul>
@@ -1096,7 +1096,7 @@ Supply arguments directly to `.fns` through an anonymous function instead.
 </section>
 <section id="sec-purrr" class="level2" data-number="11.4">
 <h2 data-number="11.4" class="anchored" data-anchor-id="sec-purrr"><span class="header-section-number">11.4</span> Функциональное программирование: purrr</h2>
-<p><code>{purrr}</code> — это пакет для функционального программирования в tidyverse. Как и многие пакеты tidyverse, <code>{purrr}</code> пытается заменить собой базовый функционал R на более понятный и удобный. В данном случае, речь в первую очередь идет о функциях семейства <code>apply()</code>, с которыми мы работали ранее (<a href="050-functional.html#sec-apply_f" class="quarto-xref"><span>Глава 8.6</span></a>).</p>
+<p><code>{purrr}</code> — это пакет для функционального программирования в tidyverse. Как и многие пакеты tidyverse, <code>{purrr}</code> пытается заменить собой базовый функционал R на более понятный и удобный. В данном случае речь в первую очередь идет о функциях семейства <code>apply()</code>, с которыми мы работали ранее (<a href="050-functional.html#sec-apply_f" class="quarto-xref"><span>Глава 8.6</span></a>).</p>
 <p>Давайте вспомним, как работает <code>lapply()</code>. В качестве первого аргумента функция <code>lapply()</code> принимает список (или то, что может быть в него превращено, например, датафрейм), в качестве второго — функцию, которая будет применена к каждому элементу списка. На выходе мы получим список такой же длины.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lapply</span>(heroes, class)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1212,7 +1212,7 @@ $Weight
 [1] "numeric"</code></pre>
 </div>
 </div>
-<p>Как и <code>lapply()</code>, <code>map()</code> всегда возвращает список. Из-за этого мы больше пользовались функцией <code>sapply()</code>, а не <code>lapply()</code>. Функция <code>sapply()</code> упрощала результат до вектора, если это возможно. Подобное упрощение может показаться удобным пока не сталкиваешься с тем, что иногда очень сложно предсказать, какой тип данных получится на выходе. Есть функция <code>vapply()</code>, в которой можно управлять типом данных на выходе, но она не очень удобная. В <code>{purrr}</code> эта проблема решена просто: есть множество функций <code>map_*()</code>, где вместо звездочки — нужный формат на выходе.</p>
+<p>Как и <code>lapply()</code>, <code>map()</code> всегда возвращает список. Из-за этого мы больше пользовались функцией <code>sapply()</code>, а не <code>lapply()</code>. Функция <code>sapply()</code> упрощала результат до вектора, если это возможно. Подобное упрощение может показаться удобным, пока не сталкиваешься с тем, что иногда очень сложно предсказать, какой тип данных получится на выходе. Есть функция <code>vapply()</code>, в которой можно управлять типом данных на выходе, но она не очень удобная. В <code>{purrr}</code> эта проблема решена просто: есть множество функций <code>map_*()</code>, где вместо звездочки — нужный формат на выходе.</p>
 <p>Например, если мы хотим получить строковый вектор на выходе, то нам нужна функция <code>map_chr()</code>.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a>heroes <span class="sc">%&gt;%</span></span>
@@ -1262,8 +1262,8 @@ $Weight
 </section>
 <section id="sec-list_columns_nest" class="level2" data-number="11.5">
 <h2 data-number="11.5" class="anchored" data-anchor-id="sec-list_columns_nest"><span class="header-section-number">11.5</span> Колонки-списки и нестинг: <code>nest()</code></h2>
-<p>Ранее мы говорили о том, что датафрейм — это по своей сути список из векторов одинаковой длины. На самом деле, это не совсем так: колонки обычного датафрейма вполне могут быть списками. Однако делать так обычно не рекомендуется, пусть R это и не запрещает создавать такие колонки: многие функции предполагают, что все колонки датафрейма являются векторами.</p>
-<p><em>tidyverse</em> гораздо дружелюбнее относится к использованию списка в качестве колонки. Такие колонки называются <strong>колонками-списками</strong> <em>(list columns)</em>. Основной способ их создания — использование функции <code>tidyr::nest()</code>. С помощью tidyselect нужно выбрать сжимаемые колонки, которые будут агрегированы по невыбранным колонками. Это и называется нестингом.</p>
+<p>Ранее мы говорили о том, что датафрейм — это по своей сути список из векторов одинаковой длины. На самом деле, это не совсем так: колонки обычного датафрейма вполне могут быть списками. Однако делать так обычно не рекомендуется, пусть R и не запрещает создавать такие колонки: многие функции предполагают, что все колонки датафрейма являются векторами.</p>
+<p><em>tidyverse</em> гораздо дружелюбнее относится к использованию списка в качестве колонки. Такие колонки называются <strong>колонками-списками</strong> <em>(list columns)</em>. Основной способ их создания — использование функции <code>tidyr::nest()</code>. С помощью tidyselect нужно выбрать сжимаемые колонки, которые будут агрегированы по невыбранным колонкам. Это и называется нестингом.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb86"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb86-1"><a href="#cb86-1" aria-hidden="true" tabindex="-1"></a>heroes <span class="sc">%&gt;%</span></span>
 <span id="cb86-2"><a href="#cb86-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">nest</span>(<span class="sc">!</span>Gender)</span></code></pre></div><button title="Скопировать текст" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1418,7 +1418,7 @@ $Weight
 3 Аватар           FALSE  TRUE  FALSE    TRUE   </code></pre>
 </div>
 </div>
-<p>Правда, то же самое можно сделать чуть проще, без колонок списков. Специально для этой задачи есть функция <code>tidyr::separate_rows()</code>, которая заменяет связку <code>strsplit()</code> с <code>unnest()</code>:</p>
+<p>Правда, то же самое можно сделать чуть проще, без колонок-списков. Специально для этой задачи есть функция <code>tidyr::separate_rows()</code>, которая заменяет связку <code>strsplit()</code> с <code>unnest()</code>:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb105"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb105-1"><a href="#cb105-1" aria-hidden="true" tabindex="-1"></a>films <span class="sc">%&gt;%</span></span>
 <span id="cb105-2"><a href="#cb105-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">separate_rows</span>(genres, <span class="at">sep =</span> <span class="st">", "</span>) <span class="sc">%&gt;%</span></span>
